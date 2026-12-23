@@ -2,6 +2,7 @@
 title: "1Password November 2026: from an SSH session to a production release"
 date: 2026-12-23
 status: draft
+hidden: true
 summary: "My read of 1Password's technical breakdown: where a defender could have caught it, starter Linux and macOS rules for SSH, and ideas for GitHub OAuth token abuse."
 threatActor: "Unattributed (1Password has not named a group)"
 logSources:
