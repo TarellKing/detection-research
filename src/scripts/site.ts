@@ -304,7 +304,6 @@ function setupSectionShortcuts() {
     '1': 'research',
     '2': 'detections',
     '3': 'ai',
-    '4': 'about',
   };
 
   document.addEventListener('keydown', (event) => {
