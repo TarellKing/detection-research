@@ -2,6 +2,7 @@
 title: "Contagious Interview backtest queue"
 date: 2026-12-23
 status: planned
+hidden: true
 summary: "Planned backtest of the Contagious Interview fake-developer-interview campaign. No lab telemetry has been generated, and no detection results are claimed."
 threatActor: "Contagious Interview"
 logSources:

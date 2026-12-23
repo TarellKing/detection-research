@@ -1,0 +1,33 @@
+title: Many Private GitHub Repositories Cloned With One OAuth Token
+id: 53512e94-10cc-4987-830b-84cb79db26e6
+status: experimental
+description: >
+  Correlates private repository clones and archive downloads made with the same
+  OAuth token, and alerts when the token reaches 10 different repositories in
+  one hour. 1Password reported that a threat actor cloned private repositories
+  in two windows with one stolen GitHub CLI token. The report does not say how
+  many repositories were cloned. The threshold and the time window are starting
+  values, not measured ones. Baseline them before you alert on this rule.
+references:
+  - https://1password.com/blog/security-incident-technical-analysis-nov-2026
+  - https://1password.com/blog/security-incident-root-cause-remediation-nov-2026
+author: Tarell King
+date: 2026-12-23
+tags:
+  - attack.collection
+  - attack.t1213.003
+  - attack.t1119
+correlation:
+  type: value_count
+  rules:
+    - github_private_repo_clone_oauth
+  group-by:
+    - hashed_token
+  timespan: 1h
+  condition:
+    field: repo
+    gte: 10
+falsepositives:
+  - A developer setting up a new machine
+  - Backup, mirroring, or code-search jobs that authenticate with an OAuth token
+level: high

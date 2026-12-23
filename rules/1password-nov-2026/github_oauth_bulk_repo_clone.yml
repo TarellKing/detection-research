@@ -1,4 +1,5 @@
 title: GitHub Private Repository Clone via OAuth Token
+name: github_private_repo_clone_oauth
 id: 8c3e1a72-4b9f-4d21-9e6a-1f0c7b5d2a84
 status: experimental
 description: >
@@ -40,4 +41,4 @@ falsepositives:
   - Legitimate developer clones of private repositories with a GitHub CLI OAuth token
   - Backup, mirroring, or code-search jobs that clone many private repositories
   - CI systems that still authenticate with an OAuth token rather than a GitHub App or short-lived credential
-level: high
+level: low

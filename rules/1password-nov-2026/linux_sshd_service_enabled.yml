@@ -1,0 +1,39 @@
+title: SSH Server Enabled or Started on a Linux Workstation
+id: 84562853-5f3c-49ac-9797-4f422e17e93f
+status: experimental
+description: >
+  Detects commands that enable or start the OpenSSH server, and the sshd daemon
+  process itself. This is the EDR process view of an SSH listener opening on a
+  device that should not accept inbound remote access. It includes ssh.socket,
+  because some distributions let systemd hold the listener. The 1Password
+  report does not say how or when SSH was enabled on the affected device.
+references:
+  - https://1password.com/blog/security-incident-technical-analysis-nov-2026
+  - https://1password.com/blog/security-incident-root-cause-remediation-nov-2026
+author: Tarell King
+date: 2026-12-23
+tags:
+  - attack.lateral-movement
+  - attack.t1021.004
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection_systemctl:
+    Image|endswith: '/systemctl'
+    CommandLine|contains:
+      - ' enable '
+      - ' start '
+      - ' restart '
+      - ' unmask '
+  selection_unit:
+    CommandLine|re: '\sssh(d)?(\.service|\.socket)?(\s|$)'
+  selection_daemon:
+    Image|endswith: '/sshd'
+    CommandLine|contains: ' -D'
+  condition: (selection_systemctl and selection_unit) or selection_daemon
+falsepositives:
+  - Servers, bastions, and build hosts that are meant to accept SSH
+  - Configuration management that manages the SSH service
+  - The daemon starting at boot on a host where SSH is already approved
+level: medium
