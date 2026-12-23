@@ -1,19 +1,16 @@
-title: GitHub Workflow Run Started From a Release Ref by an Unapproved Actor
-id: c1e6a086-7577-4fdc-934c-e2aeec12e4e8
-related:
-  - id: 2f7a9c14-6d80-4e3b-b1a5-9c4e8d7f0b26
-    type: obsolete
+title: GitHub Release Tag Creation Outside Approved Review Path
+id: 2f7a9c14-6d80-4e3b-b1a5-9c4e8d7f0b26
 status: experimental
 description: >
-  Detects a push-triggered workflow run whose head ref matches a release naming
-  pattern and whose actor is not approved release automation. In the 1Password
-  November 2026 incident, a threat actor pushed the tag
-  release/2026.11.19.dump-git on an unreviewed commit and the pipeline deployed
-  it. This version replaces a rule that needed the tag name on git.push events.
-  GitHub does not document that field for git.push. It does document
-  head_branch and event for workflow runs. Confirm in a test organization that
-  head_branch holds the tag name for a tag push. Replace the placeholder actor
-  before use. The rule cannot tell whether the commit was reviewed.
+  Detects creation of a Git tag whose name matches a release naming pattern.
+  In 1Password's public November 2026 technical analysis, a threat actor pushed
+  a tag named release/2026.11.19.dump-git that matched the repository release
+  pattern and triggered deployment of unreviewed code. This experimental rule
+  assumes the ingest pipeline exposes the created ref. GitHub's published
+  git.push audit-log field list does not include the tag name, so lab
+  validation must confirm which fields the collector actually records before
+  this logic is treated as coverage. Approved release automation should be
+  allowlisted after that validation.
 references:
   - https://1password.com/blog/security-incident-technical-analysis-nov-2026
   - https://1password.com/blog/security-incident-root-cause-remediation-nov-2026
@@ -23,21 +20,25 @@ date: 2026-12-23
 tags:
   - attack.execution
   - attack.t1072
-  - attack.t1677
+  - attack.defense-evasion
+  - attack.t1036
+  - attack.persistence
 logsource:
   product: github
   service: audit
 detection:
-  selection:
-    action: workflows.created_workflow_run
-    event: push
-    head_branch|startswith:
-      - 'release/'
-      - 'refs/tags/release/'
-  filter_release_automation:
-    actor: 'REPLACE_WITH_RELEASE_AUTOMATION_ACTOR'
-  condition: selection and not filter_release_automation
+  selection_git_push:
+    action: git.push
+  selection_release_ref:
+    ref|startswith:
+      - refs/tags/release/
+      - release/
+  selection_tag_ref:
+    ref|startswith: refs/tags/
+    ref|contains: release
+  condition: selection_git_push and (selection_release_ref or selection_tag_ref)
 falsepositives:
-  - Maintainers who cut an approved release or hotfix by hand
-  - Repositories that use release/ for long-lived branches as well as tags
+  - Approved release automation creating release tags after a reviewed merge
+  - Maintainers cutting a legitimate hotfix tag that matches the release naming pattern
+  - Ingest pipelines that copy branch names into the ref field for ordinary git.push events
 level: high
