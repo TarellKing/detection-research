@@ -2,7 +2,7 @@
 title: "tstack: why my security work runs on verification loops"
 date: 2026-12-23
 status: draft
-summary: "tstack is the collection of agent skills I have been using. Most of it is pstack. My twist is verification loops, and I think security engineering needs them more than most fields."
+summary: "tstack is the growing collection of agent skills I use. At its center is ship-and-verify, a verification loop that keeps an agent working until it can prove the change works."
 logSources: []
 mitreTechniques: []
 sections:
@@ -22,68 +22,61 @@ references:
 
 ## What tstack is
 
-[tstack](https://github.com/TarellKing/tstack) is the collection of agent skills I have been using lately. A skill is a markdown file that tells an agent how to do one job, such as reviewing a design or shipping a change.
+[tstack](https://github.com/TarellKing/tstack) is the collection of agent skills I use. A skill is a markdown file that tells an agent how to do one job, such as reviewing a design or shipping a change. It includes [pstack](https://github.com/cursor/plugins/tree/main/pstack), Lauren Tan's engineering skills, and I will keep building on the collection.
 
-Most of tstack is [pstack](https://github.com/cursor/plugins/tree/main/pstack), Lauren Tan's public set of engineering skills. I keep an unmodified copy of it and credit it in the repository. My own part is small so far. It is one skill, `ship-and-verify`, and the idea behind it: the agent is not done when it has written the change. It is done when it has proof that the change works.
+The skill at the center of it is `ship-and-verify`. An agent is not done when it has written the change. It is done when it has proof that the change works.
 
 ## What a verification loop is
 
 Anthropic describes a verification loop as "a repeating cycle where an AI agent checks its own work" and "fixes what fails before moving on". The check can be a test, a linter, or something you used to do by hand.
 
-The part that matters is that the check can fail. "Review your work" is not much of a check, because an agent can read its own output and agree with itself. "Run this query against these ten events and show me which ones matched" is a check.
+The part that matters is that the check can fail. "Review your work" is not much of a check, because an agent can read its own output and agree with itself. "Run these tests and show me which ones failed" is a check.
 
 ## Why security engineering needs it
 
-When a developer ships a broken button, someone complains. When I ship a broken detection, nothing happens. No alert looks the same whether the environment is quiet or the rule can never fire.
+When you ship something broken in security, it can be a detection that never fires, or an automation that fails when you need it during incident response. Either one can look fine until the day you depend on it.
 
-I hit this while working on the [1Password incident rules](https://github.com/TarellKing/detections). One rule looked for a release tag name on GitHub `git.push` events. It was valid Sigma and it read well. GitHub does not document a tag name on that event, so the rule could not be expected to fire. Checking each field against GitHub's documentation caught it. The syntax check never would have.
+Agents make this more important. They write code faster than I can review it, and a wrong assumption looks as confident as a right one. If I speed up the writing without speeding up the proof, I get more code and less that I can trust.
 
-Agents make this more important. They write rules faster than I can review them, and a wrong field name looks as confident as a right one. If I speed up the writing without speeding up the proof, I get more rules and less coverage that I can trust.
+## The engineering loop I use
 
-## The loop I use for a detection
+This is the loop behind `ship-and-verify`. It works the same way for a detection, an automation, or a feature.
 
-Each step has to pass before the next one starts.
+1. **Decide where the proof is.** Some changes can be proven on my machine. Others depend on CI, a deploy, or a cloud environment.
+2. **Prove it locally.** Run the project's own tests and the code itself, and save the output.
+3. **Push and wait for CI.** Every check has to pass on the latest commit.
+4. **Clear the review comments.** Test each comment against the code, whether it came from a person or a bot. Fix it if it is valid, and answer it either way.
+5. **Confirm what shipped.** Make sure the commit that was tested is the one that was deployed.
+6. **Check it where it runs.** Trigger the change in the target environment the way a user or another system would.
 
-1. **Check the source.** Every claim about the incident points to a public report. Anything the report does not say is labeled as an assumption.
-2. **Check the fields.** Every field in the rule appears in the vendor's documentation or in a real event.
-3. **Check the syntax.** `sigma check` passes.
-4. **Check the logic.** The rule runs against events that should match and events that should not. The second group matters as much as the first.
-5. **Check it live.** The behavior is performed in a lab, and the rule fires on the telemetry that comes back.
-
-A failure at any step sends the rule back to be fixed and checked again. A rule that has not passed step 5 stays marked experimental. The 1Password rules have only passed the first three steps. My first test events were not accurate, so I removed them, and [better tests are an open issue](https://github.com/TarellKing/detections/issues/3).
-
-`ship-and-verify` handles the shipping side of the same idea. It pushes the change, waits for CI, confirms what was deployed, and checks the target environment. Those checks are read-only by default, and anything that changes an environment needs approval. It ends with a report that starts with PASS or FAIL and lists the evidence. If the evidence is missing, the result is FAIL.
+If a step fails, the agent fixes the cause and checks again. Checks in a live environment are read-only by default, and anything that changes one needs approval. The loop ends with a report that starts with PASS or FAIL and lists the evidence. If the evidence is missing, the result is FAIL.
 
 ## Build your own
 
 Anthropic's guide, [Building verification loops in Claude Code with skills](https://claude.com/blog/building-verification-loops-in-claude-code-with-skills), is the best place to start. Its advice is to pick the manual follow-up you did most often this week and write it down the way you would explain it to a new teammate. Then make it a skill.
 
-Here is a small example for detection work. It goes in `.claude/skills/verify-sigma-rule/SKILL.md`:
+Here is a small example. It goes in `.claude/skills/verify-change/SKILL.md`:
 
 ```markdown
 ---
-name: verify-sigma-rule
-description: Prove that a Sigma rule can fire. Use when a rule is added or its detection logic changes.
+name: verify-change
+description: Prove that a code change works. Use when code is added or its behavior changes.
 ---
 
-For each changed rule:
-
-1. List every field it uses. Find each one in the vendor's documentation
-   or in a real event. Report any field that you cannot find.
-2. Run `sigma check` on the rule.
-3. Write at least one event that should match and three that should not.
-   Convert the rule and run it against them.
-4. If a check fails, fix the rule and start again from step 1.
-5. Report the commands you ran and their output. Mark the rule untested
-   if it has not fired on live telemetry.
+1. State what should be different after the change.
+2. Check each assumption about an API, a field, or a config value against
+   its documentation or a real response. Report any that you cannot confirm.
+3. Run the project's linter, build, and tests.
+4. Add a test that fails without the change and passes with it.
+5. Run the changed code the way it will be used, including one case
+   that should fail.
+6. If a check fails, fix the cause and start again from step 2.
+7. Report the commands you ran and their output. List anything that
+   you did not test.
 ```
 
 Claude Code also ships with a [`/verify` skill](https://code.claude.com/docs/en/skills#run-and-verify-your-app) that builds and runs your app to confirm a change. The [best practices page](https://code.claude.com/docs/en/best-practices) explains when to go further. A skill is an instruction that the model usually follows. A hook or a CI job runs every time. For a check that must never be skipped, use the hook or the CI job.
 
 ## Where a loop does not help
 
-A loop is only as good as its check. If I write the rule and the sample events from the same wrong assumption, both agree and the check passes. That is why the last step uses real telemetry, and why a person still approves anything that touches production.
-
-## What is next
-
-I want to turn the detection loop above into a real skill in tstack and connect it to my lab, so that step 5 runs without me doing it by hand.
+A loop is only as good as its check. If the code and its tests come from the same wrong assumption, they agree with each other and the check passes. That is why the last step runs in the real environment, and why a person still approves anything that changes production.
