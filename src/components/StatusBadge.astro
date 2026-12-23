@@ -1,0 +1,21 @@
+---
+interface Props {
+  value: string;
+}
+
+const { value } = Astro.props;
+const normalized = value.toLowerCase();
+
+const tone =
+  normalized === 'published' || normalized === 'stable'
+    ? 'badge-accent'
+    : normalized === 'draft' || normalized === 'experimental' || normalized === 'planned' || normalized === 'test'
+      ? 'badge-warn'
+      : normalized === 'critical' || normalized === 'high'
+        ? 'badge-danger'
+        : normalized === 'medium'
+          ? 'badge-info'
+          : '';
+---
+
+<span class:list={['badge', tone]}>{value}</span>

@@ -1,0 +1,43 @@
+title: GitHub Private Repository Clone via OAuth Token
+id: 8c3e1a72-4b9f-4d21-9e6a-1f0c7b5d2a84
+status: experimental
+description: >
+  Detects a git clone or repository archive download of a non-public GitHub
+  repository authenticated with an OAuth access token. This experimental rule
+  is a building block for the bulk repository enumeration and cloning described
+  in 1Password's public November 2026 technical analysis, where a stolen GitHub
+  CLI OAuth token was used to list and clone private repositories. A single
+  matching event is not proof of bulk collection. Volume or distinct-repository
+  correlation has not been lab-validated in this repository.
+references:
+  - https://1password.com/blog/security-incident-technical-analysis-nov-2026
+  - https://1password.com/blog/security-incident-root-cause-remediation-nov-2026
+  - https://docs.github.com/en/organizations/keeping-your-organization-secure/managing-security-settings-for-your-organization/audit-log-events-for-your-organization
+author: Tarell King
+date: 2026-12-23
+tags:
+  - attack.initial-access
+  - attack.t1078.004
+  - attack.credential-access
+  - attack.t1528
+  - attack.collection
+  - attack.t1213.003
+  - attack.t1119
+logsource:
+  product: github
+  service: audit
+detection:
+  selection_action:
+    action:
+      - git.clone
+      - repo.download_zip
+  selection_private:
+    repository_public: false
+  selection_oauth:
+    programmatic_access_type|contains: OAuth
+  condition: selection_action and selection_private and selection_oauth
+falsepositives:
+  - Legitimate developer clones of private repositories with a GitHub CLI OAuth token
+  - Backup, mirroring, or code-search jobs that clone many private repositories
+  - CI systems that still authenticate with an OAuth token rather than a GitHub App or short-lived credential
+level: high

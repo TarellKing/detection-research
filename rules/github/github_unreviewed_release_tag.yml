@@ -1,0 +1,44 @@
+title: GitHub Release Tag Creation Outside Approved Review Path
+id: 2f7a9c14-6d80-4e3b-b1a5-9c4e8d7f0b26
+status: experimental
+description: >
+  Detects creation of a Git tag whose name matches a release naming pattern.
+  In 1Password's public November 2026 technical analysis, a threat actor pushed
+  a tag named release/2026.11.19.dump-git that matched the repository release
+  pattern and triggered deployment of unreviewed code. This experimental rule
+  assumes the ingest pipeline exposes the created ref. GitHub's published
+  git.push audit-log field list does not include the tag name, so lab
+  validation must confirm which fields the collector actually records before
+  this logic is treated as coverage. Approved release automation should be
+  allowlisted after that validation.
+references:
+  - https://1password.com/blog/security-incident-technical-analysis-nov-2026
+  - https://1password.com/blog/security-incident-root-cause-remediation-nov-2026
+  - https://docs.github.com/en/organizations/keeping-your-organization-secure/managing-security-settings-for-your-organization/audit-log-events-for-your-organization
+author: Tarell King
+date: 2026-12-23
+tags:
+  - attack.execution
+  - attack.t1072
+  - attack.defense-evasion
+  - attack.t1036
+  - attack.persistence
+logsource:
+  product: github
+  service: audit
+detection:
+  selection_git_push:
+    action: git.push
+  selection_release_ref:
+    ref|startswith:
+      - refs/tags/release/
+      - release/
+  selection_tag_ref:
+    ref|startswith: refs/tags/
+    ref|contains: release
+  condition: selection_git_push and (selection_release_ref or selection_tag_ref)
+falsepositives:
+  - Approved release automation creating release tags after a reviewed merge
+  - Maintainers cutting a legitimate hotfix tag that matches the release naming pattern
+  - Ingest pipelines that copy branch names into the ref field for ordinary git.push events
+level: high
