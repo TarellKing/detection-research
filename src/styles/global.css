@@ -10,28 +10,28 @@
 
 :root {
   color-scheme: light;
-  --bg: #f4f1ea;
-  --bg-elev: #fffdf8;
-  --line: rgb(28 28 24 / 0.12);
-  --text: #1c1c18;
-  --muted: #4d4d45;
-  --faint: #6f6f66;
-  --accent: #2f6b4f;
-  --code-bg: #ece8de;
-  --spot: rgb(47 107 79 / 0.12);
+  --bg: #f3f6fb;
+  --bg-elev: #ffffff;
+  --line: rgb(16 28 48 / 0.12);
+  --text: #122033;
+  --muted: #3d4d63;
+  --faint: #5b6b80;
+  --accent: #1d4f8c;
+  --code-bg: #e7eef7;
+  --spot: rgb(29 79 140 / 0.12);
 }
 
 .dark {
   color-scheme: dark;
-  --bg: #0d1110;
-  --bg-elev: #141a18;
-  --line: rgb(214 226 216 / 0.12);
-  --text: #e6eee8;
-  --muted: #a7b4ab;
-  --faint: #7d8b82;
-  --accent: #8fbf9f;
-  --code-bg: #0a0e0d;
-  --spot: rgb(143 191 159 / 0.14);
+  --bg: #0b1220;
+  --bg-elev: #121a2b;
+  --line: rgb(198 214 236 / 0.12);
+  --text: #e7eef8;
+  --muted: #a9b7cb;
+  --faint: #8493a8;
+  --accent: #8bb4e0;
+  --code-bg: #080d16;
+  --spot: rgb(139 180 224 / 0.14);
 }
 
 html {
@@ -50,7 +50,7 @@ body {
 }
 
 ::selection {
-  background: rgb(143 191 159 / 0.28);
+  background: rgb(139 180 224 / 0.28);
 }
 
 a {
@@ -406,7 +406,7 @@ a {
 }
 
 .search-hit mark {
-  background: rgb(143 191 159 / 0.28);
+  background: rgb(139 180 224 / 0.28);
   color: inherit;
 }
 
