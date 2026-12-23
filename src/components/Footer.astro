@@ -1,13 +1,15 @@
 ---
-import { withBase, GITHUB_REPO } from '../lib/paths';
+import { DETECTIONS_REPO, GITHUB_REPO, LINKEDIN_URL, withBase } from '../lib/paths';
 ---
 
 <footer class="mt-16 border-t hairline">
   <div class="mx-auto flex max-w-2xl flex-col gap-2 px-4 py-6 text-sm muted sm:flex-row sm:items-center sm:justify-between">
     <p>Tarell King</p>
-    <div class="flex gap-4">
-      <a href={withBase('methodology/')} class="hover:text-[var(--text)]">Notes</a>
-      <a href={GITHUB_REPO} class="hover:text-[var(--text)]" target="_blank" rel="noreferrer">GitHub</a>
+    <div class="flex flex-wrap gap-4">
+      <a href={withBase('methodology/')} class="hover:text-[var(--accent)]">Notes</a>
+      <a href={GITHUB_REPO} class="hover:text-[var(--accent)]" target="_blank" rel="noreferrer">GitHub</a>
+      <a href={DETECTIONS_REPO} class="hover:text-[var(--accent)]" target="_blank" rel="noreferrer">Detections</a>
+      <a href={LINKEDIN_URL} class="hover:text-[var(--accent)]" target="_blank" rel="noreferrer">LinkedIn</a>
     </div>
   </div>
 </footer>

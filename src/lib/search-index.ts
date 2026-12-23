@@ -1,6 +1,6 @@
 import { getDetectionGroups } from './sigma';
 import { getWriteups, writeupSlug } from './writeups';
-import { withBase } from './paths';
+import { detectionsGroupUrl, writeupPath } from './paths';
 
 export interface SearchDocument {
   id: string;
@@ -37,7 +37,7 @@ export async function buildSearchIndex(): Promise<SearchDocument[]> {
     type: 'writeup',
     title: entry.data.title,
     summary: entry.data.summary,
-    url: withBase(`writeups/${writeupSlug(entry)}/`),
+    url: writeupPath(writeupSlug(entry)),
     tags: [...entry.data.logSources, entry.data.status, entry.data.detectionGroup ?? ''].filter(Boolean),
     threatActor: entry.data.threatActor,
     logSources: entry.data.logSources,
@@ -51,7 +51,7 @@ export async function buildSearchIndex(): Promise<SearchDocument[]> {
     type: 'rule',
     title: group.name,
     summary: group.rules.map((rule) => rule.title).join(' · ') || `Full detection report for ${group.name}.`,
-    url: withBase(`detections/${group.name}/`),
+    url: detectionsGroupUrl(group.name),
     tags: [group.name, ...group.rules.map((rule) => rule.logSourceLabel)],
     threatActor: '',
     logSources: [...new Set(group.rules.map((rule) => rule.logSourceLabel))],

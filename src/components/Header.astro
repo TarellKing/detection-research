@@ -1,34 +1,29 @@
 ---
-import { withBase } from '../lib/paths';
+import { DETECTIONS_REPO, withBase } from '../lib/paths';
 
 const pathname = Astro.url.pathname;
-const nav = [
-  { href: withBase('writeups/'), label: 'Articles', match: '/writeups' },
-  { href: withBase('detections/'), label: 'Detections', match: '/detections' },
-];
-
-function isActive(match: string) {
-  return pathname.includes(match);
-}
+const articlesHref = withBase('writeups/');
+const articlesActive = pathname.includes('/writeups');
 ---
 
 <header class="border-b hairline">
   <div class="mx-auto flex max-w-2xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
-    <a href={withBase('/')} class="text-sm font-medium tracking-tight">Detection Research</a>
+    <a href={withBase('/')} class="text-sm font-medium tracking-tight hover:text-[var(--accent)]">Detection Research</a>
 
     <nav class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm" aria-label="Primary">
-      {nav.map((item) => (
-        <a
-          href={item.href}
-          class:list={[isActive(item.match) ? 'text-[var(--text)]' : 'muted hover:text-[var(--text)]']}
-        >
-          {item.label}
-        </a>
-      ))}
-      <button type="button" class="muted hover:text-[var(--text)]" data-search-open aria-label="Open search">
+      <a
+        href={articlesHref}
+        class:list={[articlesActive ? 'text-[var(--text)]' : 'muted hover:text-[var(--accent)]']}
+      >
+        Articles
+      </a>
+      <a href={DETECTIONS_REPO} class="muted hover:text-[var(--accent)]" target="_blank" rel="noreferrer">
+        Detections
+      </a>
+      <button type="button" class="muted hover:text-[var(--accent)]" data-search-open aria-label="Open search">
         Search
       </button>
-      <button type="button" class="muted hover:text-[var(--text)]" data-theme-toggle aria-label="Toggle color theme">
+      <button type="button" class="muted hover:text-[var(--accent)]" data-theme-toggle aria-label="Toggle color theme">
         <span class="dark:hidden">Dark</span>
         <span class="hidden dark:inline">Light</span>
       </button>
