@@ -10,7 +10,8 @@ Live site: [https://tarellking.github.io/detection-research/](https://tarellking
 2. Fill in the frontmatter: `title`, `date`, `status` (`published`, `draft`, or `planned`), `summary`, `threatActor`, `logSources`, `mitreTechniques`, `detectionGroup`, `sections` (`research`, `detections`, `ai`, `about`), `relatedRules`, and `references`.
 3. Set `detectionGroup` to the folder name in [TarellKing/detections](https://github.com/TarellKing/detections). The writeup will link to `https://github.com/TarellKing/detections` and `https://github.com/TarellKing/detections/tree/main/<detectionGroup>`.
 4. Keep unvalidated work marked `draft` or `planned`. Do not add fabricated telemetry or metrics.
-5. Commit and push to `main`.
+5. To keep a writeup off the public site, set `hidden: true`. The production build leaves it out of the pages, lists, and search. `npm run dev` still shows it. The file is still public in this repository.
+6. Commit and push to `main`.
 
 ## Add a Sigma rule
 
