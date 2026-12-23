@@ -2,9 +2,10 @@
 title: "1Password November 2026: from an SSH session to a production release"
 date: 2026-12-23
 status: draft
-summary: "My read of 1Password's technical breakdown: where a defender could have caught it, and two starter macOS rules for SSH, and ideas for GitHub OAuth token abuse."
+summary: "My read of 1Password's technical breakdown: where a defender could have caught it, and starter Linux and macOS rules for SSH, and ideas for GitHub OAuth token abuse."
 threatActor: "Unattributed (1Password has not named a group)"
 logSources:
+  - linux
   - macos
   - github
   - aws
@@ -22,6 +23,8 @@ sections:
   - research
   - detections
 relatedRules:
+  - linux_ssh_listener_opened
+  - linux_sshd_inbound_private_ip
   - macos_ssh_listener_opened
   - macos_sshd_inbound_private_ip
 references:
@@ -37,7 +40,7 @@ references:
 
 <div class="callout">
 <strong>Lab Validation Pending</strong>
-The facts here come from 1Password's public reports. The analysis is mine. The two SSH rules have been checked against sample events, not against live EDR telemetry. The GitHub section is ideas only while I do more research.
+The facts here come from 1Password's public reports. The analysis is mine. The SSH rules have been checked against sample events, not against live EDR telemetry. The GitHub section is ideas only while I do more research.
 </div>
 
 ## The short version
@@ -80,10 +83,10 @@ For most workstation fleets I would expect both answers to be "none". That makes
 
 ### Two rules to start with
 
-The affected device ran Linux. I wrote these for macOS, because the same behavior applies to any fleet of developer Macs.
+The affected device ran Linux. I wrote each rule for Linux and for macOS, because the same behavior applies to any fleet of developer Macs. All four are in the [detections repository](https://github.com/TarellKing/detections/tree/main/1password-nov-2026).
 
-- **A listener opens.** [`macos_ssh_listener_opened`](https://github.com/TarellKing/detections/tree/main/1password-nov-2026) matches the commands that turn on Remote Login, and an sshd process that runs as its own server. It does not see someone turning on Remote Login in System Settings, so check that state separately.
-- **A private address connects.** [`macos_sshd_inbound_private_ip`](https://github.com/TarellKing/detections/tree/main/1password-nov-2026) matches a Mac accepting SSH from a private, link-local, or carrier-grade NAT address.
+- **A listener opens.** `linux_ssh_listener_opened` and `macos_ssh_listener_opened` match the commands that turn on SSH, and an sshd process that starts as a server. The macOS rule does not see someone turning on Remote Login in System Settings, so check that state separately.
+- **A private address connects.** `linux_sshd_inbound_private_ip` and `macos_sshd_inbound_private_ip` match a workstation accepting SSH from a private, link-local, or carrier-grade NAT address.
 
 There is a catch. The affected device had partial tooling. A rule on an EDR agent does nothing on a host without the agent, so the first detection is an inventory check: which devices reach company resources without reporting telemetry?
 
@@ -118,4 +121,4 @@ An alert here is a backstop, because there were only six minutes to work with. T
 - **GitHub token and release tag rules.** I want to confirm which fields GitHub records before I publish these.
 - **AWS key testing.** The threat actor ran `sts:GetCallerIdentity` followed by a run of denied inventory calls. That pattern should work well in CloudTrail, but I have not written it.
 - **Workflow secrets on unreviewed branches.** GitHub's `workflows.prepared_workflow_job` event lists the secrets passed to a job. Joining it to the run's branch could show secrets reaching a new branch.
-- **Lab runs for the two SSH rules.** Each one stays experimental until it fires on real telemetry.
+- **Lab runs for the four SSH rules.** Each one stays experimental until it fires on real telemetry.
