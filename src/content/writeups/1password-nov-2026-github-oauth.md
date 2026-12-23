@@ -2,7 +2,7 @@
 title: "1Password November 2026: from an SSH session to a production release"
 date: 2026-12-23
 status: draft
-summary: "My read of 1Password's technical breakdown: where a defender could have caught it, and starter Linux and macOS rules for SSH, and ideas for GitHub OAuth token abuse."
+summary: "My read of 1Password's technical breakdown: where a defender could have caught it, starter Linux and macOS rules for SSH, and ideas for GitHub OAuth token abuse."
 threatActor: "Unattributed (1Password has not named a group)"
 logSources:
   - linux
@@ -22,11 +22,6 @@ detectionGroup: 1password-nov-2026
 sections:
   - research
   - detections
-relatedRules:
-  - linux_ssh_listener_opened
-  - linux_sshd_inbound_private_ip
-  - macos_ssh_listener_opened
-  - macos_sshd_inbound_private_ip
 references:
   - title: "1Password: Technical analysis of the November 2026 security incident"
     url: "https://1password.com/blog/security-incident-technical-analysis-nov-2026"
@@ -83,10 +78,10 @@ For most workstation fleets I would expect both answers to be "none". That makes
 
 ### Two rules to start with
 
-The affected device ran Linux. I wrote each rule for Linux and for macOS, because the same behavior applies to any fleet of developer Macs. All four are in the [detections repository](https://github.com/TarellKing/detections/tree/main/1password-nov-2026).
+The affected device ran Linux. I wrote each rule for Linux and for macOS, because the same behavior applies to any fleet of developer Macs. All of them are in the [`1password-nov-2026` detections folder](https://github.com/TarellKing/detections/tree/main/1password-nov-2026).
 
-- **A listener opens.** `linux_ssh_listener_opened` and `macos_ssh_listener_opened` match the commands that turn on SSH, and an sshd process that starts as a server. The macOS rule does not see someone turning on Remote Login in System Settings, so check that state separately.
-- **A private address connects.** `linux_sshd_inbound_private_ip` and `macos_sshd_inbound_private_ip` match a workstation accepting SSH from a private, link-local, or carrier-grade NAT address.
+- **A listener opens.** These rules match the commands that turn on SSH, and an sshd process that starts as a server. The macOS version does not see someone turning on Remote Login in System Settings, so check that state separately.
+- **A private address connects.** These rules match a workstation accepting SSH from a private, link-local, or carrier-grade NAT address.
 
 There is a catch. The affected device had partial tooling. A rule on an EDR agent does nothing on a host without the agent, so the first detection is an inventory check: which devices reach company resources without reporting telemetry?
 
