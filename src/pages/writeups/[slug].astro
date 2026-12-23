@@ -31,10 +31,11 @@ const activeSection = entry.data.sections[0] ?? 'research';
     <h1>{entry.data.title}</h1>
     <p class="writeup-summary">{entry.data.summary}</p>
 
-    <p class="writeup-meta">
-      {entry.data.threatActor}
-      {entry.data.logSources.length > 0 && <> · {entry.data.logSources.join(', ')}</>}
-    </p>
+    {(entry.data.threatActor || entry.data.logSources.length > 0) && (
+      <p class="writeup-meta">
+        {[entry.data.threatActor, entry.data.logSources.join(', ')].filter(Boolean).join(' · ')}
+      </p>
+    )}
 
     {detectionGroup && (
       <p class="writeup-links">
