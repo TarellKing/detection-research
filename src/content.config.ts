@@ -9,7 +9,7 @@ const writeups = defineCollection({
     date: z.coerce.date(),
     status: z.enum(['published', 'draft', 'planned']),
     summary: z.string(),
-    threatActor: z.string(),
+    threatActor: z.string().optional(),
     logSources: z.array(z.string()),
     mitreTechniques: z.array(z.string()),
     detectionGroup: z.string().optional(),

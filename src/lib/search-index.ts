@@ -39,7 +39,7 @@ export async function buildSearchIndex(): Promise<SearchDocument[]> {
     summary: entry.data.summary,
     url: writeupPath(writeupSlug(entry)),
     tags: [...entry.data.logSources, ...entry.data.sections, entry.data.status, entry.data.detectionGroup ?? ''].filter(Boolean),
-    threatActor: entry.data.threatActor,
+    threatActor: entry.data.threatActor ?? '',
     logSources: entry.data.logSources,
     body: stripMarkdown(entry.body ?? ''),
     status: entry.data.status,
