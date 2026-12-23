@@ -36,7 +36,7 @@ The part that matters is that the check can fail. "Review your work" is not much
 
 When you ship something broken in security, it can be a detection that never fires, or an automation that fails when you need it during incident response. Either one can look fine until the day you depend on it.
 
-Agents make this more important. They write code faster than I can review it, and a wrong assumption looks as confident as a right one. If I speed up the writing without speeding up the proof, I get more code and less that I can trust.
+Agents make this more important. They write code faster than I can review it, and a wrong assumption looks as confident as a right one. If I speed up the writing without speeding up the proof, I get more code but less trust.
 
 ## The engineering loop I use
 
