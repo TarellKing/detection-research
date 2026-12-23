@@ -16,6 +16,7 @@ mitreTechniques:
   - T1072
   - T1550.001
   - T1204.002
+detectionGroup: 1password-nov-2026
 relatedRules:
   - github_oauth_bulk_repo_clone
   - github_unreviewed_release_tag
@@ -82,7 +83,7 @@ After listing repositories, the threat actor cloned private source. 1Password re
 
 GitHub documents `git.clone` as a Git audit event: a repository was cloned. The published fields include `action`, `actor`, `repo`, `repository_public`, `programmatic_access_type`, `hashed_token`, `token_scopes`, and `user_agent`. Git events are not shown in the audit-log web interface and have shorter retention than other audit events.
 
-The starter rule [GitHub Private Repository Clone via OAuth Token](/detections/github_oauth_bulk_repo_clone/) matches a single private clone or archive download authenticated with an OAuth token. Bulk collection still needs distinct-repository or volume correlation. That correlation is not claimed here.
+The starter rule [GitHub Private Repository Clone via OAuth Token](/detections/1password-nov-2026/#github_oauth_bulk_repo_clone) matches a single private clone or archive download authenticated with an OAuth token. Bulk collection still needs distinct-repository or volume correlation. That correlation is not claimed here.
 
 <div class="callout">
 <strong>Lab Validation Pending</strong>
@@ -106,7 +107,7 @@ No AWS keys have been created or tested for this research. CloudTrail event shap
 
 1Password reports that deployment workflows trusted tags matching a release pattern. Organization rulesets required review before merge to protected branches, but tag protection did not prevent the threat actor from creating `release/2026.11.19.dump-git` on an unreviewed commit. The pipeline built and deployed that tag.
 
-The starter rule [GitHub Release Tag Creation Outside Approved Review Path](/detections/github_unreviewed_release_tag/) looks for `git.push` events whose `ref` matches a `release/` tag pattern. GitHub's published `git.push` field list does not include `ref`. If the collector does not enrich the pushed ref, this rule will not fire and a different telemetry source is required.
+The starter rule [GitHub Release Tag Creation Outside Approved Review Path](/detections/1password-nov-2026/#github_unreviewed_release_tag) looks for `git.push` events whose `ref` matches a `release/` tag pattern. GitHub's published `git.push` field list does not include `ref`. If the collector does not enrich the pushed ref, this rule will not fire and a different telemetry source is required.
 
 <div class="callout">
 <strong>Lab Validation Pending</strong>

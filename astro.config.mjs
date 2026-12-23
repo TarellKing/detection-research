@@ -13,8 +13,11 @@ function remarkBaseLinks() {
         node.url.startsWith('/') &&
         !node.url.startsWith(BASE)
       ) {
-        const needsSlash = !node.url.endsWith('/') && !node.url.includes('.');
-        node.url = `${BASE}${node.url}${needsSlash ? '/' : ''}`;
+        const hashIndex = node.url.indexOf('#');
+        const pathAndQuery = hashIndex === -1 ? node.url : node.url.slice(0, hashIndex);
+        const hash = hashIndex === -1 ? '' : node.url.slice(hashIndex);
+        const needsSlash = !pathAndQuery.endsWith('/') && !pathAndQuery.includes('.');
+        node.url = `${BASE}${pathAndQuery}${needsSlash ? '/' : ''}${hash}`;
       }
       node.children?.forEach(walk);
     };

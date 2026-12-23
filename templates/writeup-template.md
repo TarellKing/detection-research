@@ -8,6 +8,7 @@ logSources:
   - github
 mitreTechniques:
   - T1078.004
+detectionGroup: example-group
 relatedRules:
   - example_rule_slug
 references:
@@ -30,7 +31,7 @@ Use only timestamps and facts from cited public sources or from lab notes you ac
 
 ## Detection notes
 
-Link related Sigma rules and name the telemetry required to validate them.
+Set `detectionGroup` to the folder name under `rules/`. The article will link to the full detection report and to `rules/<detectionGroup>` on GitHub. Name the telemetry required to validate the rules.
 
 ## False positives and blind spots
 

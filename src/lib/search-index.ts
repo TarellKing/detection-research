@@ -1,4 +1,4 @@
-import { getSigmaRules } from './sigma';
+import { getDetectionGroups } from './sigma';
 import { getWriteups, writeupSlug } from './writeups';
 import { withBase } from './paths';
 
@@ -10,7 +10,6 @@ export interface SearchDocument {
   url: string;
   tags: string[];
   threatActor: string;
-  mitre: string[];
   logSources: string[];
   body: string;
   status: string;
@@ -23,15 +22,15 @@ function stripMarkdown(value: string): string {
     .replace(/`([^`]+)`/g, '$1')
     .replace(/!\[[^\]]*\]\([^)]+\)/g, ' ')
     .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
-    .replace(/[#>*_~]/g, ' ')
     .replace(/<[^>]+>/g, ' ')
+    .replace(/[#>*_~]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 }
 
 export async function buildSearchIndex(): Promise<SearchDocument[]> {
   const writeups = await getWriteups();
-  const rules = getSigmaRules();
+  const groups = getDetectionGroups();
 
   const writeupDocs: SearchDocument[] = writeups.map((entry) => ({
     id: `writeup:${writeupSlug(entry)}`,
@@ -39,37 +38,29 @@ export async function buildSearchIndex(): Promise<SearchDocument[]> {
     title: entry.data.title,
     summary: entry.data.summary,
     url: withBase(`writeups/${writeupSlug(entry)}/`),
-    tags: [...entry.data.logSources, ...entry.data.mitreTechniques, entry.data.status],
+    tags: [...entry.data.logSources, entry.data.status, entry.data.detectionGroup ?? ''].filter(Boolean),
     threatActor: entry.data.threatActor,
-    mitre: entry.data.mitreTechniques,
     logSources: entry.data.logSources,
     body: stripMarkdown(entry.body ?? ''),
     status: entry.data.status,
     severity: '',
   }));
 
-  const ruleDocs: SearchDocument[] = rules.map((rule) => ({
-    id: `rule:${rule.slug}`,
+  const groupDocs: SearchDocument[] = groups.map((group) => ({
+    id: `group:${group.name}`,
     type: 'rule',
-    title: rule.title,
-    summary: rule.description,
-    url: withBase(`detections/${rule.slug}/`),
-    tags: [...rule.tags, rule.status, rule.level, rule.logSourceLabel, rule.category],
+    title: group.name,
+    summary: group.rules.map((rule) => rule.title).join(' · ') || `Full detection report for ${group.name}.`,
+    url: withBase(`detections/${group.name}/`),
+    tags: [group.name, ...group.rules.map((rule) => rule.logSourceLabel)],
     threatActor: '',
-    mitre: [...rule.mitreTechniques, ...rule.mitreTactics],
-    logSources: [rule.logSourceLabel, rule.category, rule.logsource.service ?? ''].filter(Boolean),
-    body: [
-      rule.description,
-      rule.raw,
-      rule.detectionFields.join(' '),
-      Object.entries(rule.logsource)
-        .map(([key, value]) => `${key} ${value}`)
-        .join(' '),
-      rule.falsepositives.join(' '),
-    ].join(' '),
-    status: rule.status,
-    severity: rule.level,
+    logSources: [...new Set(group.rules.map((rule) => rule.logSourceLabel))],
+    body: group.rules
+      .map((rule) => [rule.title, rule.description, rule.raw, rule.falsepositives.join(' ')].join(' '))
+      .join(' '),
+    status: '',
+    severity: '',
   }));
 
-  return [...writeupDocs, ...ruleDocs];
+  return [...writeupDocs, ...groupDocs];
 }

@@ -1,0 +1,26 @@
+---
+import { getWriteups, writeupSlug } from '../lib/writeups';
+import { formatDate } from '../lib/format';
+import { withBase } from '../lib/paths';
+
+const writeups = await getWriteups();
+---
+
+<ul class="divide-y divide-[var(--line)] border-y hairline">
+  {writeups.map((entry) => (
+    <li>
+      <a href={withBase(`writeups/${writeupSlug(entry)}/`)} class="block py-4">
+        <div class="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+          <p class="text-[1.05rem] font-medium tracking-tight hover:underline">{entry.data.title}</p>
+          <time class="shrink-0 text-sm faint" datetime={entry.data.date.toISOString()}>
+            {formatDate(entry.data.date)}
+          </time>
+        </div>
+        <p class="mt-1 line-clamp-2 text-sm leading-6 muted sm:line-clamp-1">{entry.data.summary}</p>
+        {entry.data.status !== 'published' && (
+          <p class="mt-1 text-sm faint">{entry.data.status}</p>
+        )}
+      </a>
+    </li>
+  ))}
+</ul>

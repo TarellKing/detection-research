@@ -12,6 +12,7 @@ const writeups = defineCollection({
     threatActor: z.string(),
     logSources: z.array(z.string()),
     mitreTechniques: z.array(z.string()),
+    detectionGroup: z.string().optional(),
     relatedRules: z.array(z.string()).default([]),
     references: z
       .array(
