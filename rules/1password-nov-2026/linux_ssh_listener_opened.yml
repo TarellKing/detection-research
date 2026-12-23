@@ -31,7 +31,7 @@ detection:
   sshd:
     Image|endswith: '/sshd'
   filter_connection_or_test:
-    CommandLine|re: '\s-[iRtTG](\s|$)'
+    CommandLine|re: '\s-[46DdeqrV]*[iRtTG]\w*(\s|$)'
   condition: all of systemctl_* or (sshd and not filter_connection_or_test)
 falsepositives:
   - Servers, bastions, and build hosts that are meant to accept SSH
