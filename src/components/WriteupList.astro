@@ -1,27 +1,38 @@
 ---
-import { getWriteups, writeupSlug } from '../lib/writeups';
+import { getWriteups, writeupSlug, type Writeup } from '../lib/writeups';
 import { formatDate, readingTime } from '../lib/format';
 import { writeupPath } from '../lib/paths';
+import type { SectionId } from '../lib/sections';
 
-const writeups = await getWriteups();
+interface Props {
+  section?: SectionId;
+  entries?: Writeup[];
+}
+
+const { section, entries } = Astro.props;
+const writeups = entries ?? (await getWriteups()).filter((entry) =>
+  section ? entry.data.sections.includes(section) : true,
+);
 ---
 
-<ul class="divide-y divide-[var(--line)] border-y hairline">
-  {writeups.map((entry) => (
-    <li>
-      <a href={writeupPath(writeupSlug(entry))} class="article-row block py-4">
-        <div class="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
-          <p class="article-title text-[1.05rem] font-medium tracking-tight">{entry.data.title}</p>
-          <time class="shrink-0 text-sm faint" datetime={entry.data.date.toISOString()}>
-            {formatDate(entry.data.date)}
-          </time>
-        </div>
-        <p class="mt-1 line-clamp-2 text-sm leading-6 muted sm:line-clamp-1">{entry.data.summary}</p>
-        <p class="mt-1 text-sm faint">
-          {readingTime(entry.body ?? entry.data.summary)}
-          {entry.data.status !== 'published' && <> · {entry.data.status}</>}
-        </p>
-      </a>
-    </li>
-  ))}
-</ul>
+{writeups.length === 0 ? (
+  <p class="muted">No notes in this section yet.</p>
+) : (
+  <ul class="card-list">
+    {writeups.map((entry) => (
+      <li>
+        <a href={writeupPath(writeupSlug(entry))} class="note-card">
+          <div class="note-card-top">
+            <p class="note-card-title">{entry.data.title}</p>
+            <time datetime={entry.data.date.toISOString()}>{formatDate(entry.data.date)}</time>
+          </div>
+          <p class="note-card-summary">{entry.data.summary}</p>
+          <p class="note-card-meta">
+            {readingTime(entry.body ?? entry.data.summary)}
+            {entry.data.status !== 'published' && <> · {entry.data.status}</>}
+          </p>
+        </a>
+      </li>
+    ))}
+  </ul>
+)}

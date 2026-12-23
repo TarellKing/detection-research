@@ -1,27 +1,7 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../lib/paths';
 ---
 
-<BaseLayout
-  title="Notes"
-  description="How Tarell King researches detections: isolated labs, live telemetry, and documented blind spots."
->
-  <h1 class="text-2xl font-medium tracking-tight">Notes</h1>
-  <div class="mt-4 space-y-4 text-[15px] leading-7 muted">
-    <p>
-      This is an independent research notebook. The point is to turn public incident reporting into detections that can be tested.
-    </p>
-    <p>
-      Rules are checked by generating live telemetry in isolated test tenants. Replay logs help with schema checks. They do not show how a control plane behaves when a token is copied, a repository is cloned, or a release tag is pushed.
-    </p>
-    <p>
-      Detections are written as Sigma so the logic stays portable. Experimental status means the rule is still a research candidate.
-    </p>
-    <p>
-      A useful writeup names what the rule will miss. If lab validation is pending, that is stated plainly. No fabricated hit rates, sample events, or coverage metrics.
-    </p>
-    <p>
-      Starter research uses public technical reporting only. Writeups separate confirmed public facts from planned lab work.
-    </p>
-  </div>
-</BaseLayout>
+<meta http-equiv="refresh" content={`0;url=${withBase('/')}#about`} />
+<link rel="canonical" href={withBase('/')} />
+<p><a href={`${withBase('/')}#about`}>About</a></p>

@@ -2,7 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getDetectionGroup, getDetectionGroups } from '../../lib/sigma';
 import { getWriteups, writeupSlug } from '../../lib/writeups';
-import { DETECTIONS_REPO, detectionsGroupUrl, withBase, writeupPath } from '../../lib/paths';
+import { DETECTIONS_REPO, detectionsGroupUrl, writeupPath } from '../../lib/paths';
 
 export function getStaticPaths() {
   return getDetectionGroups().map((group) => ({
@@ -20,27 +20,20 @@ const writeups = await getWriteups();
 const writeup = writeups.find((entry) => entry.data.detectionGroup === group.name);
 ---
 
-<BaseLayout title={`${group.name} detections`} description={`Detection group ${group.name}.`}>
-  <a href={withBase('detections/')} class="text-sm muted hover:text-[var(--accent)]">← Detections</a>
-  <h1 class="mt-6 text-2xl font-medium tracking-tight sm:text-3xl">{group.name}</h1>
-  <p class="mt-3 text-[15px] leading-7 muted">
-    This group's rules and report live in the detections repository.
-  </p>
-  <p class="mt-4 text-sm">
-    <a href={DETECTIONS_REPO} class="text-[var(--accent)] underline underline-offset-2" target="_blank" rel="noreferrer">
-      detections repo
-    </a>
-    <span class="faint"> · </span>
-    <a href={detectionsGroupUrl(group.name)} class="text-[var(--accent)] underline underline-offset-2" target="_blank" rel="noreferrer">
-      Group folder
-    </a>
-    {writeup && (
-      <>
-        <span class="faint"> · </span>
-        <a href={writeupPath(writeupSlug(writeup))} class="underline underline-offset-2 hover:text-[var(--accent)]">
-          Related article
-        </a>
-      </>
-    )}
-  </p>
+<BaseLayout title={`${group.name} detections`} description={`Detection group ${group.name}.`} activeSection="detections">
+  <section class="page-section">
+    <h1>{group.name}</h1>
+    <p class="section-lead">This group's rules live in the detections repository.</p>
+    <p class="writeup-links">
+      <a href={DETECTIONS_REPO} target="_blank" rel="noreferrer">detections repo</a>
+      <span> · </span>
+      <a href={detectionsGroupUrl(group.name)} target="_blank" rel="noreferrer">group folder</a>
+      {writeup && (
+        <>
+          <span> · </span>
+          <a href={writeupPath(writeupSlug(writeup))}>related writeup</a>
+        </>
+      )}
+    </p>
+  </section>
 </BaseLayout>
