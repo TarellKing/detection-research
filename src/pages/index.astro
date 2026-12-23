@@ -1,24 +1,79 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import WriteupList from '../components/WriteupList.astro';
+import { getDetectionGroups } from '../lib/sigma';
+import { getWriteups } from '../lib/writeups';
+import { DETECTIONS_REPO, detectionsGroupUrl } from '../lib/paths';
+
+const groups = getDetectionGroups();
+const writeups = await getWriteups();
+
+function writeupForGroup(name: string) {
+  return writeups.find((entry) => entry.data.detectionGroup === name);
+}
+
+const detectionWriteups = writeups.filter(
+  (entry) => entry.data.sections.includes('detections') && !entry.data.detectionGroup,
+);
 ---
 
-<BaseLayout title="Detection Research">
-  <section>
-    <p class="font-mono text-sm text-[var(--accent)]">$ whoami</p>
-    <h1 class="mt-2 text-2xl font-medium tracking-tight">Tarell King</h1>
-    <div class="mt-4 space-y-3 text-[15px] leading-7 muted">
-      <p>
-        I'm a security engineer. I write about detection engineering, recent real-world attacks, and whether a detection actually fires against live telemetry.
-      </p>
-      <p>
-        This site is a notebook for that work. Each article links to its detection group in the detections repo.
-      </p>
-    </div>
+<BaseLayout title="Detection Research" activeSection="research">
+  <section id="research" class="page-section first-section" data-section="research">
+    <h2><span>01</span> Research</h2>
+    <p class="section-lead">
+      I'm a security engineer. I write about detection engineering, recent attacks, and whether a detection actually fires against live telemetry.
+    </p>
+    <WriteupList section="research" />
   </section>
 
-  <section class="mt-12">
-    <h2 class="mb-3 text-sm font-medium">Articles</h2>
-    <WriteupList />
+  <section id="detections" class="page-section" data-section="detections">
+    <h2><span>02</span> Detections</h2>
+    <p class="section-lead">
+      Rules live in{' '}
+      <a href={DETECTIONS_REPO} target="_blank" rel="noreferrer">TarellKing/detections</a>.
+    </p>
+    <ul class="card-list">
+      {groups.map((group) => {
+        const writeup = writeupForGroup(group.name);
+        return (
+          <li>
+            <a href={detectionsGroupUrl(group.name)} class="note-card" target="_blank" rel="noreferrer">
+              <div class="note-card-top">
+                <p class="note-card-title">{group.name}</p>
+                <span>group</span>
+              </div>
+              <p class="note-card-summary">
+                {group.rules.map((rule) => rule.title).join(' · ')}
+              </p>
+              {writeup && (
+                <p class="note-card-meta">Related note: {writeup.data.title}</p>
+              )}
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+    {detectionWriteups.length > 0 && <WriteupList entries={detectionWriteups} />}
+  </section>
+
+  <section id="ai" class="page-section" data-section="ai">
+    <h2><span>03</span> AI</h2>
+    <p class="section-lead">Notes on models, agents, and detection work around them.</p>
+    <WriteupList section="ai" />
+  </section>
+
+  <section id="about" class="page-section" data-section="about">
+    <h2><span>04</span> About</h2>
+    <div class="about-copy">
+      <p>
+        This is an independent research notebook. The point is to turn public incident reporting into detections that can be tested.
+      </p>
+      <p>
+        Rules are checked against live telemetry in isolated test tenants. Replay logs help with schema checks. They do not show how a control plane behaves when a token is copied or a repository is cloned.
+      </p>
+      <p>
+        If lab validation is pending, that is stated plainly. No fabricated hit rates, sample events, or coverage metrics.
+      </p>
+    </div>
   </section>
 </BaseLayout>

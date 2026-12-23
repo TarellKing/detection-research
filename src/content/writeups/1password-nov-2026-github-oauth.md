@@ -17,6 +17,9 @@ mitreTechniques:
   - T1550.001
   - T1204.002
 detectionGroup: 1password-nov-2026
+sections:
+  - research
+  - detections
 relatedRules:
   - github_oauth_bulk_repo_clone
   - github_unreviewed_release_tag

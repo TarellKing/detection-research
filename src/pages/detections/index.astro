@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import WriteupList from '../../components/WriteupList.astro';
 import { getDetectionGroups } from '../../lib/sigma';
 import { getWriteups, writeupSlug } from '../../lib/writeups';
 import { DETECTIONS_REPO, detectionsGroupUrl, writeupPath } from '../../lib/paths';
@@ -12,39 +13,32 @@ function writeupForGroup(name: string) {
 }
 ---
 
-<BaseLayout title="Detections" description="Detection groups live in the detections repository.">
-  <h1 class="text-2xl font-medium tracking-tight">Detections</h1>
-  <p class="mt-3 text-[15px] leading-7 muted">
-    Sigma rules and group reports live in
-    <a href={DETECTIONS_REPO} class="text-[var(--accent)] underline underline-offset-2" target="_blank" rel="noreferrer">TarellKing/detections</a>.
-  </p>
-
-  <ul class="mt-8 divide-y divide-[var(--line)] border-y hairline">
-    {groups.map((group) => {
-      const writeup = writeupForGroup(group.name);
-      return (
-        <li class="py-4">
-          <a href={detectionsGroupUrl(group.name)} class="font-medium tracking-tight text-[var(--accent)] hover:underline" target="_blank" rel="noreferrer">
-            {group.name}
-          </a>
-          {writeup && (
-            <p class="mt-1 text-sm muted">
-              <a href={writeupPath(writeupSlug(writeup))} class="hover:text-[var(--accent)] hover:underline">
-                {writeup.data.title}
-              </a>
-            </p>
-          )}
-          <p class="mt-2 text-sm">
-            <a href={DETECTIONS_REPO} class="underline underline-offset-2 hover:text-[var(--accent)]" target="_blank" rel="noreferrer">
-              detections repo
+<BaseLayout title="Detections" description="Detection groups live in the detections repository." activeSection="detections">
+  <section class="page-section">
+    <h1>Detections</h1>
+    <p class="section-lead">
+      Rules live in{' '}
+      <a href={DETECTIONS_REPO} target="_blank" rel="noreferrer">TarellKing/detections</a>.
+    </p>
+    <ul class="card-list">
+      {groups.map((group) => {
+        const writeup = writeupForGroup(group.name);
+        return (
+          <li>
+            <a href={detectionsGroupUrl(group.name)} class="note-card" target="_blank" rel="noreferrer">
+              <div class="note-card-top">
+                <p class="note-card-title">{group.name}</p>
+                <span>group</span>
+              </div>
+              <p class="note-card-summary">{group.rules.map((rule) => rule.title).join(' · ')}</p>
             </a>
-            <span class="faint"> · </span>
-            <a href={detectionsGroupUrl(group.name)} class="underline underline-offset-2 hover:text-[var(--accent)]" target="_blank" rel="noreferrer">
-              Group folder
-            </a>
-          </p>
-        </li>
-      );
-    })}
-  </ul>
+            {writeup && (
+              <a href={writeupPath(writeupSlug(writeup))} class="note-card-link">Open the writeup</a>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+    <WriteupList section="detections" />
+  </section>
 </BaseLayout>

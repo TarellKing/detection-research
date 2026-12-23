@@ -13,6 +13,9 @@ const writeups = defineCollection({
     logSources: z.array(z.string()),
     mitreTechniques: z.array(z.string()),
     detectionGroup: z.string().optional(),
+    sections: z
+      .array(z.enum(['research', 'detections', 'ai', 'about']))
+      .default(['research']),
     relatedRules: z.array(z.string()).default([]),
     references: z
       .array(

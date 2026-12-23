@@ -9,6 +9,8 @@ logSources:
 mitreTechniques:
   - T1078.004
 detectionGroup: example-group
+sections:
+  - research
 relatedRules:
   - example_rule_slug
 references:

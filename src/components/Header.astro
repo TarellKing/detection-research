@@ -1,32 +1,46 @@
 ---
-import { DETECTIONS_REPO, withBase } from '../lib/paths';
+import { DETECTIONS_REPO, GITHUB_REPO, LINKEDIN_URL, withBase } from '../lib/paths';
+import { SECTIONS } from '../lib/sections';
 
-const pathname = Astro.url.pathname;
-const articlesHref = withBase('writeups/');
-const articlesActive = pathname.includes('/writeups');
+interface Props {
+  activeSection?: string;
+}
+
+const { activeSection } = Astro.props;
+const home = withBase('/');
 ---
 
-<header class="border-b hairline">
-  <div class="mx-auto flex max-w-2xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
-    <a href={withBase('/')} class="text-sm font-medium tracking-tight hover:text-[var(--accent)]">Detection Research</a>
+<aside class="site-rail">
+  <div class="site-rail-inner">
+    <p class="prompt">$ whoami<span class="cursor" aria-hidden="true"></span></p>
+    <a href={home} class="site-name">Tarell King</a>
+    <p class="site-role">Security engineer writing detection notes.</p>
 
-    <nav class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm" aria-label="Primary">
-      <a
-        href={articlesHref}
-        class:list={[articlesActive ? 'text-[var(--text)]' : 'muted hover:text-[var(--accent)]']}
-      >
-        Articles
-      </a>
-      <a href={DETECTIONS_REPO} class="muted hover:text-[var(--accent)]" target="_blank" rel="noreferrer">
-        Detections
-      </a>
-      <button type="button" class="muted hover:text-[var(--accent)]" data-search-open aria-label="Open search">
-        Search
-      </button>
-      <button type="button" class="muted hover:text-[var(--accent)]" data-theme-toggle aria-label="Toggle color theme">
+    <nav class="site-nav" aria-label="Sections">
+      {SECTIONS.map((section) => (
+        <a
+          href={`${home}#${section.id}`}
+          data-section-link={section.id}
+          class:list={[activeSection === section.id ? 'is-active' : '']}
+        >
+          <span class="nav-index">{section.key}</span>
+          {section.label}
+        </a>
+      ))}
+    </nav>
+
+    <div class="site-rail-tools">
+      <button type="button" data-search-open>Search</button>
+      <button type="button" data-theme-toggle>
         <span class="dark:hidden">Dark</span>
         <span class="hidden dark:inline">Light</span>
       </button>
-    </nav>
+    </div>
+
+    <div class="site-rail-links">
+      <a href={GITHUB_REPO} target="_blank" rel="noreferrer">GitHub</a>
+      <a href={DETECTIONS_REPO} target="_blank" rel="noreferrer">Detections</a>
+      <a href={LINKEDIN_URL} target="_blank" rel="noreferrer">LinkedIn</a>
+    </div>
   </div>
-</header>
+</aside>

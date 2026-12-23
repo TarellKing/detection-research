@@ -4,7 +4,9 @@ import { withBase } from '../lib/paths';
 ---
 
 <BaseLayout title="Not found">
-  <h1 class="text-2xl font-medium tracking-tight">Page not found</h1>
-  <p class="mt-3 muted">That path is not part of this notebook.</p>
-  <a href={withBase('/')} class="mt-6 inline-block text-sm text-[var(--accent)] underline underline-offset-2">Back to home</a>
+  <section class="page-section">
+    <h1>Page not found</h1>
+    <p class="section-lead">That path is not part of this notebook.</p>
+    <a href={withBase('/')} class="back-link">Back home</a>
+  </section>
 </BaseLayout>

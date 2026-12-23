@@ -13,6 +13,8 @@ mitreTechniques:
   - T1204.002
   - T1059.007
   - T1585.001
+sections:
+  - research
 relatedRules: []
 references:
   - title: "MITRE ATT&CK G1052: Contagious Interview"

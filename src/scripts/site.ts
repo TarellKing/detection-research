@@ -254,6 +254,76 @@ function setupSearch() {
   });
 }
 
+function setupSpotlight() {
+  const spotlight = document.querySelector<HTMLElement>('.spotlight');
+  if (!spotlight) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (window.matchMedia('(pointer: coarse)').matches) return;
+
+  window.addEventListener('pointermove', (event) => {
+    spotlight.style.setProperty('--spot-x', `${event.clientX}px`);
+    spotlight.style.setProperty('--spot-y', `${event.clientY}px`);
+  });
+}
+
+function setupSectionNav() {
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-section-link]')];
+  const sections = [...document.querySelectorAll<HTMLElement>('[data-section]')];
+  if (!links.length || !sections.length) return;
+
+  const setActive = (id: string) => {
+    links.forEach((link) => {
+      link.classList.toggle('is-active', link.dataset.sectionLink === id);
+    });
+  };
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      const visible = entries
+        .filter((entry) => entry.isIntersecting)
+        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+      const id = visible?.target instanceof HTMLElement ? visible.target.dataset.section : '';
+      if (id) setActive(id);
+    },
+    { rootMargin: '-20% 0px -55% 0px', threshold: [0.2, 0.5, 0.8] },
+  );
+
+  sections.forEach((section) => observer.observe(section));
+
+  const syncFromScroll = () => {
+    const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 8;
+    if (atBottom) {
+      setActive(sections[sections.length - 1]?.dataset.section ?? '');
+    }
+  };
+  window.addEventListener('scroll', syncFromScroll, { passive: true });
+}
+
+function setupSectionShortcuts() {
+  const map: Record<string, string> = {
+    '1': 'research',
+    '2': 'detections',
+    '3': 'ai',
+    '4': 'about',
+  };
+
+  document.addEventListener('keydown', (event) => {
+    const target = event.target as HTMLElement | null;
+    const typing = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
+    if (typing || event.metaKey || event.ctrlKey || event.altKey) return;
+    const section = map[event.key];
+    if (!section) return;
+    const node = document.getElementById(section);
+    if (node) {
+      event.preventDefault();
+      node.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      return;
+    }
+    const home = document.querySelector<HTMLAnchorElement>(`[data-section-link="${section}"]`);
+    if (home) window.location.href = home.href;
+  });
+}
+
 function setupDetectionFilters() {
   const root = document.getElementById('detections-catalog');
   if (!root) return;
@@ -280,5 +350,8 @@ ready(() => {
   setupTheme();
   setupCopyButtons();
   setupSearch();
+  setupSpotlight();
+  setupSectionNav();
+  setupSectionShortcuts();
   setupDetectionFilters();
 });
