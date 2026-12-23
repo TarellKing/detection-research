@@ -15,7 +15,7 @@ const writeups = defineCollection({
     mitreTechniques: z.array(z.string()),
     detectionGroup: z.string().optional(),
     sections: z
-      .array(z.enum(['research', 'detections', 'ai', 'about']))
+      .array(z.enum(['research', 'detections', 'ai']))
       .default(['research']),
     relatedRules: z.array(z.string()).default([]),
     references: z

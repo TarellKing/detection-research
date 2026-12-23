@@ -243,13 +243,11 @@ a {
 
 .hero p,
 .section-lead,
-.about-copy,
 .writeup-summary {
   color: var(--muted);
 }
 
-.hero p + p,
-.about-copy p + p {
+.hero p + p {
   margin-top: 0.9rem;
 }
 
@@ -262,7 +260,7 @@ a {
   margin-top: 0;
 }
 
-#about {
+#ai {
   min-height: 70vh;
 }
 
