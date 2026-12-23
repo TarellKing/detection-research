@@ -40,7 +40,7 @@ references:
 
 <div class="callout">
 <strong>Lab Validation Pending</strong>
-The facts here come from 1Password's public reports. The analysis is mine. The SSH rules have been checked against sample events, not against live EDR telemetry. The GitHub section is ideas only while I do more research.
+The facts here come from 1Password's public reports. The analysis is mine. The SSH rules are untested. The GitHub section is ideas only while I do more research.
 </div>
 
 ## The short version
