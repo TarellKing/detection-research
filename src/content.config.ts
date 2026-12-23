@@ -8,6 +8,7 @@ const writeups = defineCollection({
     title: z.string(),
     date: z.coerce.date(),
     status: z.enum(['published', 'draft', 'planned']),
+    hidden: z.boolean().default(false),
     summary: z.string(),
     threatActor: z.string(),
     logSources: z.array(z.string()),
