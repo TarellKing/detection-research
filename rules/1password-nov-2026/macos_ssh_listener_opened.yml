@@ -37,7 +37,7 @@ detection:
   sshd:
     Image|endswith: '/sshd'
   filter_connection_or_test:
-    CommandLine|re: '\s-[46DdeqrV]*[iRtTG]\w*(\s|$)'
+    CommandLine|re: '\s-[46Ddeqr]*[iRtTGV]'
   condition: selection_systemsetup or all of launchctl_* or (sshd and not filter_connection_or_test)
 falsepositives:
   - Device management or IT scripts that turn on Remote Login
