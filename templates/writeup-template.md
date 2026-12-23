@@ -31,7 +31,7 @@ Use only timestamps and facts from cited public sources or from lab notes you ac
 
 ## Detection notes
 
-Set `detectionGroup` to the folder name under `rules/`. The article will link to the full detection report and to `rules/<detectionGroup>` on GitHub. Name the telemetry required to validate the rules.
+Set `detectionGroup` to the folder name in the detections repo. The article will link to `https://github.com/TarellKing/detections/tree/main/<detectionGroup>` and that group's README report. Name the telemetry required to validate the rules.
 
 ## False positives and blind spots
 

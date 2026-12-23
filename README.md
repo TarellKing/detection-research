@@ -8,7 +8,7 @@ Live site: [https://tarellking.github.io/detection-research/](https://tarellking
 
 1. Copy `templates/writeup-template.md` to `src/content/writeups/<slug>.md`.
 2. Fill in the frontmatter: `title`, `date`, `status` (`published`, `draft`, or `planned`), `summary`, `threatActor`, `logSources`, `mitreTechniques`, `detectionGroup`, `relatedRules`, and `references`.
-3. Set `detectionGroup` to the folder name under `rules/`. The writeup will link to `/detections/<detectionGroup>/` and `https://github.com/TarellKing/detection-research/tree/main/rules/<detectionGroup>`.
+3. Set `detectionGroup` to the folder name in [TarellKing/detections](https://github.com/TarellKing/detections). The writeup will link to `https://github.com/TarellKing/detections` and `https://github.com/TarellKing/detections/tree/main/<detectionGroup>`.
 4. Keep unvalidated work marked `draft` or `planned`. Do not add fabricated telemetry or metrics.
 5. Commit and push to `main`.
 
@@ -17,7 +17,7 @@ Live site: [https://tarellking.github.io/detection-research/](https://tarellking
 1. Copy `templates/sigma-rule-template.yml` to `rules/<detection-group>/<rule_name>.yml`.
 2. Use the same detection group name as the writeup `detectionGroup`, for example `rules/1password-nov-2026/`.
 3. Keep new research rules at `status: experimental` until they have been validated against live lab telemetry.
-4. Commit and push to `main`. The site indexes every `rules/<group>/` folder at build time and publishes a minimal `/detections` list plus a full report at `/detections/<group>/`.
+4. Commit and push to `main`. Keep a copy of the rules in this repo for now. The site links detections to [TarellKing/detections](https://github.com/TarellKing/detections), with one folder per detection group.
 
 ## Local development
 

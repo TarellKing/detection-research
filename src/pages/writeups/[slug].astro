@@ -2,8 +2,8 @@
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getWriteups, writeupSlug } from '../../lib/writeups';
-import { formatDate } from '../../lib/format';
-import { rulesFolderUrl, withBase } from '../../lib/paths';
+import { formatDate, readingTime } from '../../lib/format';
+import { DETECTIONS_REPO, detectionsGroupUrl, withBase } from '../../lib/paths';
 
 export async function getStaticPaths() {
   const writeups = await getWriteups();
@@ -20,9 +20,10 @@ const detectionGroup = entry.data.detectionGroup;
 
 <BaseLayout title={entry.data.title} description={entry.data.summary}>
   <article>
-    <a href={withBase('writeups/')} class="text-sm muted hover:text-[var(--text)]">← Articles</a>
+    <a href={withBase('writeups/')} class="text-sm muted hover:text-[var(--accent)]">← Articles</a>
     <p class="mt-6 text-sm faint">
       {formatDate(entry.data.date)}
+      <> · {readingTime(entry.body ?? entry.data.summary)}</>
       {entry.data.status !== 'published' && <> · {entry.data.status}</>}
     </p>
     <h1 class="mt-2 text-2xl font-medium tracking-tight sm:text-3xl">{entry.data.title}</h1>
@@ -37,10 +38,12 @@ const detectionGroup = entry.data.detectionGroup;
       <p class="mt-4 text-sm">
         Detection group
         <span class="faint"> · </span>
-        <a href={withBase(`detections/${detectionGroup}/`)} class="underline underline-offset-2">Full detection report</a>
+        <a href={DETECTIONS_REPO} class="text-[var(--accent)] underline underline-offset-2" target="_blank" rel="noreferrer">
+          detections repo
+        </a>
         <span class="faint"> · </span>
-        <a href={rulesFolderUrl(detectionGroup)} class="underline underline-offset-2" target="_blank" rel="noreferrer">
-          rules/{detectionGroup}
+        <a href={detectionsGroupUrl(detectionGroup)} class="text-[var(--accent)] underline underline-offset-2" target="_blank" rel="noreferrer">
+          {detectionGroup}
         </a>
       </p>
     )}
@@ -55,7 +58,7 @@ const detectionGroup = entry.data.detectionGroup;
         <ul class="mt-3 space-y-2 text-sm">
           {entry.data.references.map((reference) => (
             <li>
-              <a class="underline underline-offset-2 hover:text-[var(--text)]" href={reference.url} target="_blank" rel="noreferrer">
+              <a class="text-[var(--accent)] underline underline-offset-2" href={reference.url} target="_blank" rel="noreferrer">
                 {reference.title}
               </a>
             </li>
