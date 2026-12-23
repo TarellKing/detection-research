@@ -50,7 +50,7 @@ Each step has to pass before the next one starts.
 4. **Check the logic.** The rule runs against events that should match and events that should not. The second group matters as much as the first.
 5. **Check it live.** The behavior is performed in a lab, and the rule fires on the telemetry that comes back.
 
-A failure at any step sends the rule back to be fixed and checked again. A rule that has not passed step 5 stays marked experimental. That is where the 1Password rules are today.
+A failure at any step sends the rule back to be fixed and checked again. A rule that has not passed step 5 stays marked experimental. The 1Password rules have only passed the first three steps. My first test events were not accurate, so I removed them, and [better tests are an open issue](https://github.com/TarellKing/detections/issues/3).
 
 `ship-and-verify` handles the shipping side of the same idea. It pushes the change, waits for CI, confirms what was deployed, and checks the target environment. Those checks are read-only by default, and anything that changes an environment needs approval. It ends with a report that starts with PASS or FAIL and lists the evidence. If the evidence is missing, the result is FAIL.
 
