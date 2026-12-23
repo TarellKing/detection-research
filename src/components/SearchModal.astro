@@ -1,0 +1,32 @@
+---
+import { withBase } from '../lib/paths';
+---
+
+<div
+  id="search-modal"
+  hidden
+  class="fixed inset-0 z-50 flex items-start justify-center bg-black/55 px-4 pt-[12vh] backdrop-blur-sm"
+  data-search-index={withBase('search-index.json')}
+>
+  <div class="panel w-full max-w-2xl overflow-hidden rounded-2xl shadow-[var(--shadow)]" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="flex items-center gap-3 border-b hairline px-4 py-3">
+      <svg viewBox="0 0 24 24" class="h-4 w-4 faint" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"></circle>
+        <path d="m20 20-3.5-3.5"></path>
+      </svg>
+      <input
+        id="search-input"
+        type="search"
+        placeholder="Search writeups and Sigma detections"
+        class="w-full bg-transparent text-sm outline-none placeholder:text-[var(--faint)]"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <button type="button" class="kbd" data-search-close>esc</button>
+    </div>
+    <div id="search-results" class="max-h-[60vh] overflow-y-auto p-2" hidden></div>
+    <div id="search-empty" class="px-4 py-8 text-center text-sm muted">
+      Type to search writeups, tags, MITRE IDs, and Sigma rules.
+    </div>
+  </div>
+</div>

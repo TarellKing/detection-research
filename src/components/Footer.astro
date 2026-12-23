@@ -1,0 +1,13 @@
+---
+import { withBase, GITHUB_REPO } from '../lib/paths';
+---
+
+<footer class="mt-20 border-t hairline">
+  <div class="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-8 text-sm muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
+    <p>Independent detection engineering research by Tarell King.</p>
+    <div class="flex gap-4">
+      <a href={withBase('methodology/')} class="hover:text-[var(--text)]">Methodology</a>
+      <a href={GITHUB_REPO} class="hover:text-[var(--text)]" target="_blank" rel="noreferrer">GitHub</a>
+    </div>
+  </div>
+</footer>

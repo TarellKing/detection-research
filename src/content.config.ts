@@ -1,0 +1,27 @@
+import { defineCollection } from 'astro:content';
+import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
+
+const writeups = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/writeups' }),
+  schema: z.object({
+    title: z.string(),
+    date: z.coerce.date(),
+    status: z.enum(['published', 'draft', 'planned']),
+    summary: z.string(),
+    threatActor: z.string(),
+    logSources: z.array(z.string()),
+    mitreTechniques: z.array(z.string()),
+    relatedRules: z.array(z.string()).default([]),
+    references: z
+      .array(
+        z.object({
+          title: z.string(),
+          url: z.url(),
+        }),
+      )
+      .default([]),
+  }),
+});
+
+export const collections = { writeups };
