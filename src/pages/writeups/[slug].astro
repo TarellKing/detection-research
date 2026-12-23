@@ -1,12 +1,9 @@
 ---
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import StatusBadge from '../../components/StatusBadge.astro';
 import { getWriteups, writeupSlug } from '../../lib/writeups';
-import { getSigmaRulesBySlugs } from '../../lib/sigma';
 import { formatDate } from '../../lib/format';
-import { techniqueUrl } from '../../lib/mitre';
-import { withBase } from '../../lib/paths';
+import { rulesFolderUrl, withBase } from '../../lib/paths';
 
 export async function getStaticPaths() {
   const writeups = await getWriteups();
@@ -17,98 +14,54 @@ export async function getStaticPaths() {
 }
 
 const { entry } = Astro.props;
-const { Content, headings } = await render(entry);
-const related = getSigmaRulesBySlugs(entry.data.relatedRules);
-const toc = headings.filter((heading) => heading.depth >= 2 && heading.depth <= 3);
+const { Content } = await render(entry);
+const detectionGroup = entry.data.detectionGroup;
 ---
 
 <BaseLayout title={entry.data.title} description={entry.data.summary}>
-  <article class="grid min-w-0 gap-10 lg:grid-cols-[minmax(0,1fr)_240px]">
-    <div>
-      <a href={withBase('writeups/')} class="text-sm text-[var(--accent)]">← Writeups</a>
-      <div class="mt-4 flex flex-wrap items-center gap-2">
-        <StatusBadge value={entry.data.status} />
-        <span class="font-mono text-xs faint">{formatDate(entry.data.date)}</span>
-      </div>
-      <h1 class="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">{entry.data.title}</h1>
-      <p class="mt-4 max-w-3xl text-lg leading-8 muted">{entry.data.summary}</p>
+  <article>
+    <a href={withBase('writeups/')} class="text-sm muted hover:text-[var(--text)]">← Articles</a>
+    <p class="mt-6 text-sm faint">
+      {formatDate(entry.data.date)}
+      {entry.data.status !== 'published' && <> · {entry.data.status}</>}
+    </p>
+    <h1 class="mt-2 text-2xl font-medium tracking-tight sm:text-3xl">{entry.data.title}</h1>
+    <p class="mt-4 text-[15px] leading-7 muted">{entry.data.summary}</p>
 
-      <dl class="panel mt-6 grid gap-4 rounded-2xl p-5 sm:grid-cols-2">
-        <div>
-          <dt class="font-mono text-[11px] uppercase tracking-[0.14em] faint">Threat actor</dt>
-          <dd class="mt-1">{entry.data.threatActor}</dd>
-        </div>
-        <div>
-          <dt class="font-mono text-[11px] uppercase tracking-[0.14em] faint">Log sources</dt>
-          <dd class="mt-2 flex flex-wrap gap-2">
-            {entry.data.logSources.map((source) => <span class="badge">{source}</span>)}
-          </dd>
-        </div>
-        <div class="sm:col-span-2">
-          <dt class="font-mono text-[11px] uppercase tracking-[0.14em] faint">MITRE ATT&CK</dt>
-          <dd class="mt-2 flex flex-wrap gap-2">
-            {entry.data.mitreTechniques.map((technique) => (
-              <a class="badge badge-info" href={techniqueUrl(technique)} target="_blank" rel="noreferrer">{technique}</a>
-            ))}
-          </dd>
-        </div>
-      </dl>
+    <p class="mt-4 text-sm muted">
+      {entry.data.threatActor}
+      {entry.data.logSources.length > 0 && <> · {entry.data.logSources.join(', ')}</>}
+    </p>
 
-      <div class="prose prose-research mt-10 max-w-none">
-        <Content />
-      </div>
+    {detectionGroup && (
+      <p class="mt-4 text-sm">
+        Detection group
+        <span class="faint"> · </span>
+        <a href={withBase(`detections/${detectionGroup}/`)} class="underline underline-offset-2">Full detection report</a>
+        <span class="faint"> · </span>
+        <a href={rulesFolderUrl(detectionGroup)} class="underline underline-offset-2" target="_blank" rel="noreferrer">
+          rules/{detectionGroup}
+        </a>
+      </p>
+    )}
 
-      {related.length > 0 && (
-        <section class="mt-12">
-          <h2 class="text-xl font-semibold tracking-tight">Related Sigma rules</h2>
-          <div class="mt-4 grid gap-3">
-            {related.map((rule) => (
-              <a href={withBase(`detections/${rule.slug}/`)} class="panel rounded-2xl p-4">
-                <div class="flex flex-wrap gap-2">
-                  <StatusBadge value={rule.level} />
-                  <StatusBadge value={rule.status} />
-                  <span class="badge">{rule.logSourceLabel}</span>
-                </div>
-                <h3 class="mt-2 font-medium">{rule.title}</h3>
-                <p class="mt-1 text-sm muted">{rule.description}</p>
-              </a>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {entry.data.references.length > 0 && (
-        <section class="mt-12">
-          <h2 class="text-xl font-semibold tracking-tight">References</h2>
-          <ul class="mt-4 space-y-2">
-            {entry.data.references.map((reference) => (
-              <li>
-                <a class="text-[var(--accent)] hover:underline" href={reference.url} target="_blank" rel="noreferrer">
-                  {reference.title}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+    <div class="prose prose-research mt-10 max-w-none">
+      <Content />
     </div>
 
-    {toc.length > 0 && (
-      <aside class="hidden lg:block">
-        <div class="sticky top-24">
-          <p class="font-mono text-[11px] uppercase tracking-[0.14em] faint">On this page</p>
-          <nav class="mt-3 space-y-2 text-sm">
-            {toc.map((heading) => (
-              <a
-                href={`#${heading.slug}`}
-                class:list={['block muted hover:text-[var(--text)]', heading.depth === 3 ? 'pl-3' : '']}
-              >
-                {heading.text}
+    {entry.data.references.length > 0 && (
+      <section class="mt-12">
+        <h2 class="text-lg font-medium tracking-tight">References</h2>
+        <ul class="mt-3 space-y-2 text-sm">
+          {entry.data.references.map((reference) => (
+            <li>
+              <a class="underline underline-offset-2 hover:text-[var(--text)]" href={reference.url} target="_blank" rel="noreferrer">
+                {reference.title}
               </a>
-            ))}
-          </nav>
-        </div>
-      </aside>
+            </li>
+          ))}
+        </ul>
+      </section>
     )}
   </article>
 </BaseLayout>

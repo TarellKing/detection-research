@@ -1,0 +1,64 @@
+---
+import { Code } from 'astro:components';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getDetectionGroup, getDetectionGroups } from '../../lib/sigma';
+import { getWriteups, writeupSlug } from '../../lib/writeups';
+import { rulesFolderUrl, withBase } from '../../lib/paths';
+
+export function getStaticPaths() {
+  return getDetectionGroups().map((group) => ({
+    params: { group: group.name },
+  }));
+}
+
+const { group: groupName } = Astro.params;
+const group = getDetectionGroup(groupName ?? '');
+if (!group) {
+  throw new Error(`Unknown detection group: ${groupName}`);
+}
+
+const writeups = await getWriteups();
+const writeup = writeups.find((entry) => entry.data.detectionGroup === group.name);
+---
+
+<BaseLayout title={`${group.name} detection report`} description={`Full detection report for ${group.name}.`}>
+  <a href={withBase('detections/')} class="text-sm muted hover:text-[var(--text)]">← Detections</a>
+  <h1 class="mt-6 text-2xl font-medium tracking-tight sm:text-3xl">{group.name}</h1>
+  <p class="mt-3 text-[15px] leading-7 muted">Full detection report for this group.</p>
+
+  <p class="mt-4 text-sm">
+    <a href={rulesFolderUrl(group.name)} class="underline underline-offset-2" target="_blank" rel="noreferrer">
+      rules/{group.name} on GitHub
+    </a>
+    {writeup && (
+      <>
+        <span class="faint"> · </span>
+        <a href={withBase(`writeups/${writeupSlug(writeup)}/`)} class="underline underline-offset-2">
+          Related article
+        </a>
+      </>
+    )}
+  </p>
+
+  {group.rules.map((rule) => (
+    <section class="mt-12" id={rule.slug}>
+      <h2 class="text-lg font-medium tracking-tight">{rule.title}</h2>
+      <p class="mt-2 text-sm faint">
+        {rule.logSourceLabel} · {rule.level} · {rule.status}
+        {rule.date && <> · {rule.date}</>}
+      </p>
+      <p class="mt-3 text-[15px] leading-7 muted">{rule.description}</p>
+      {rule.falsepositives.length > 0 && (
+        <div class="mt-4">
+          <h3 class="text-sm font-medium">False positives</h3>
+          <ul class="mt-2 list-disc space-y-1 pl-5 text-sm muted">
+            {rule.falsepositives.map((item) => <li>{item}</li>)}
+          </ul>
+        </div>
+      )}
+      <div class="mt-4">
+        <Code code={rule.raw} lang="yaml" theme="github-dark" />
+      </div>
+    </section>
+  ))}
+</BaseLayout>

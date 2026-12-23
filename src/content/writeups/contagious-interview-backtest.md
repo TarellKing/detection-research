@@ -3,7 +3,7 @@ title: "Contagious Interview backtest queue"
 date: 2026-12-23
 status: planned
 summary: "Planned backtest of the Contagious Interview fake-developer-interview campaign. No lab telemetry has been generated, and no detection results are claimed."
-threatActor: "Contagious Interview (MITRE ATT&CK G1052)"
+threatActor: "Contagious Interview"
 logSources:
   - endpoint
   - github
@@ -58,4 +58,4 @@ This queue item does not reproduce those payloads.
 - No Sigma rules for this campaign are published in `rules/` yet.
 - No claim is made that the 1Password November 2026 incident was conducted by Contagious Interview.
 
-When the backtest starts, this writeup should move from `planned` to `draft`, and any rule added under `rules/endpoint/` or `rules/github/` should stay `experimental` until live telemetry is reviewed.
+When the backtest starts, this writeup should move from `planned` to `draft`, get a `detectionGroup`, and keep any new rules under that group folder at `experimental` until live telemetry is reviewed.

@@ -182,3 +182,25 @@ export function getSigmaRulesBySlugs(slugs: string[]): SigmaRule[] {
   const wanted = new Set(slugs.map((slug) => slug.replace(/\.ya?ml$/i, '').split('/').pop() ?? slug));
   return getSigmaRules().filter((rule) => wanted.has(rule.slug) || wanted.has(rule.fileName.replace(/\.ya?ml$/i, '')));
 }
+
+export interface DetectionGroup {
+  name: string;
+  rules: SigmaRule[];
+}
+
+export function getDetectionGroups(): DetectionGroup[] {
+  const groups = new Map<string, SigmaRule[]>();
+  for (const rule of getSigmaRules()) {
+    const name = rule.category || 'ungrouped';
+    const list = groups.get(name) ?? [];
+    list.push(rule);
+    groups.set(name, list);
+  }
+  return [...groups.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([name, rules]) => ({ name, rules }));
+}
+
+export function getDetectionGroup(name: string): DetectionGroup | undefined {
+  return getDetectionGroups().find((group) => group.name === name);
+}

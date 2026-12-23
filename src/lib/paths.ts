@@ -18,3 +18,9 @@ export const GITHUB_RAW_BASE =
   'https://raw.githubusercontent.com/TarellKing/detection-research/main';
 export const GITHUB_BLOB_BASE =
   'https://github.com/TarellKing/detection-research/blob/main';
+export const GITHUB_TREE_BASE =
+  'https://github.com/TarellKing/detection-research/tree/main';
+
+export function rulesFolderUrl(group: string): string {
+  return `${GITHUB_TREE_BASE}/rules/${group}`;
+}

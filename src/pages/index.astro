@@ -1,112 +1,23 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import StatusBadge from '../components/StatusBadge.astro';
-import { getWriteups, writeupSlug } from '../lib/writeups';
-import { getSigmaRules } from '../lib/sigma';
-import { getSiteStats } from '../lib/stats';
-import { formatDate } from '../lib/format';
-import { withBase } from '../lib/paths';
-
-const writeups = await getWriteups();
-const rules = getSigmaRules();
-const stats = await getSiteStats();
-const recentRules = [...rules].sort((a, b) => (b.date ?? '').localeCompare(a.date ?? '')).slice(0, 4);
+import WriteupList from '../components/WriteupList.astro';
 ---
 
 <BaseLayout title="Detection Research">
-  <section class="max-w-3xl">
-    <p class="font-mono text-xs uppercase tracking-[0.18em] text-[var(--accent)]">Tarell King</p>
-    <h1 class="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">Detection Research</h1>
-    <p class="mt-4 max-w-2xl text-lg leading-8 muted">
-      Detection engineering research, live-telemetry attack writeups, and open-source Sigma rules.
-    </p>
-  </section>
-
-  <section class="mt-8">
-    <label class="sr-only" for="home-search">Search writeups and detections</label>
-    <div class="panel flex items-center gap-3 rounded-2xl px-4 py-3">
-      <svg viewBox="0 0 24 24" class="h-5 w-5 faint" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-        <circle cx="11" cy="11" r="7"></circle>
-        <path d="m20 20-3.5-3.5"></path>
-      </svg>
-      <input
-        id="home-search"
-        type="search"
-        placeholder="Search writeups, MITRE IDs, log sources, and Sigma rules"
-        class="w-full bg-transparent text-base outline-none placeholder:text-[var(--faint)]"
-        autocomplete="off"
-      />
-      <span class="kbd hidden sm:inline-flex">/</span>
-    </div>
-    <div id="home-search-results" class="panel mt-3 rounded-2xl p-2" hidden></div>
-  </section>
-
-  <section class="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4">
-    {[
-      ['Writeups', stats.writeups],
-      ['Sigma Rules', stats.rules],
-      ['Log Sources', stats.logSources],
-      ['MITRE Techniques', stats.techniques],
-    ].map(([label, value]) => (
-      <div class="panel rounded-2xl px-4 py-4">
-        <div class="font-mono text-2xl font-semibold">{value}</div>
-        <div class="mt-1 text-sm muted">{label}</div>
-      </div>
-    ))}
-  </section>
-
-  <section class="mt-14">
-    <div class="mb-5 flex items-end justify-between gap-4">
-      <div>
-        <h2 class="text-xl font-semibold tracking-tight">Research writeups</h2>
-        <p class="mt-1 text-sm muted">Incident notes and backtest queue. Draft and planned entries stay marked until lab validation is complete.</p>
-      </div>
-      <a href={withBase('writeups/')} class="text-sm text-[var(--accent)]">View all</a>
-    </div>
-    <div class="grid gap-4 md:grid-cols-2">
-      {writeups.map((entry) => (
-        <a href={withBase(`writeups/${writeupSlug(entry)}/`)} class="panel rounded-2xl p-5 transition hover:border-[rgb(52_211_153_/_0.35)]">
-          <div class="flex flex-wrap items-center gap-2">
-            <StatusBadge value={entry.data.status} />
-            <span class="font-mono text-xs faint">{formatDate(entry.data.date)}</span>
-          </div>
-          <h3 class="mt-3 text-lg font-semibold tracking-tight">{entry.data.title}</h3>
-          <p class="mt-2 text-sm leading-6 muted">{entry.data.summary}</p>
-          <div class="mt-4 flex flex-wrap gap-2">
-            {entry.data.logSources.map((source) => <span class="badge">{source}</span>)}
-            {entry.data.mitreTechniques.slice(0, 4).map((technique) => <span class="badge badge-info">{technique}</span>)}
-            <span class="badge">{entry.data.relatedRules.length} linked rules</span>
-          </div>
-        </a>
-      ))}
+  <section>
+    <h1 class="text-2xl font-medium tracking-tight">Tarell King</h1>
+    <div class="mt-4 space-y-3 text-[15px] leading-7 muted">
+      <p>
+        I'm a security engineer. I write about detection engineering, recent real-world attacks, and whether a detection actually fires against live telemetry.
+      </p>
+      <p>
+        This site is a notebook for that work. Each article links to its detection group folder and the full detection report.
+      </p>
     </div>
   </section>
 
-  <section class="mt-14">
-    <div class="mb-5 flex items-end justify-between gap-4">
-      <div>
-        <h2 class="text-xl font-semibold tracking-tight">Sigma detections</h2>
-        <p class="mt-1 text-sm muted">Rules in <span class="font-mono">rules/</span> are parsed at build time and published to the catalog.</p>
-      </div>
-      <a href={withBase('detections/')} class="text-sm text-[var(--accent)]">Open catalog</a>
-    </div>
-    <div class="grid gap-3">
-      {recentRules.map((rule) => (
-        <a href={withBase(`detections/${rule.slug}/`)} class="panel flex flex-col gap-3 rounded-2xl p-4 sm:flex-row sm:items-start sm:justify-between">
-          <div class="min-w-0">
-            <div class="flex flex-wrap items-center gap-2">
-              <StatusBadge value={rule.level} />
-              <StatusBadge value={rule.status} />
-              <span class="badge">{rule.logSourceLabel}</span>
-            </div>
-            <h3 class="mt-2 font-medium">{rule.title}</h3>
-            <p class="mt-1 text-sm muted">{rule.description}</p>
-          </div>
-          <div class="flex shrink-0 flex-wrap gap-2">
-            {rule.mitreTechniques.slice(0, 3).map((technique) => <span class="badge badge-info">{technique}</span>)}
-          </div>
-        </a>
-      ))}
-    </div>
+  <section class="mt-12">
+    <h2 class="mb-3 text-sm font-medium">Articles</h2>
+    <WriteupList />
   </section>
 </BaseLayout>

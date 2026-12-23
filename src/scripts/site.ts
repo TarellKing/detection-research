@@ -8,7 +8,6 @@ type SearchDocument = {
   url: string;
   tags: string[];
   threatActor: string;
-  mitre: string[];
   logSources: string[];
   body: string;
   status: string;
@@ -55,9 +54,12 @@ function highlight(text: string, query: string): string {
 }
 
 function snippet(doc: SearchDocument, query: string): string {
-  const haystack = `${doc.summary} ${doc.mitre.join(' ')} ${doc.tags.join(' ')} ${doc.body}`.replace(/\s+/g, ' ').trim();
-  const lower = haystack.toLowerCase();
   const token = query.trim().split(/\s+/)[0]?.toLowerCase() ?? '';
+  if (doc.summary && (!token || doc.summary.toLowerCase().includes(token) || doc.title.toLowerCase().includes(token))) {
+    return doc.summary;
+  }
+  const haystack = `${doc.summary} ${doc.tags.join(' ')} ${doc.body}`.replace(/\s+/g, ' ').trim();
+  const lower = haystack.toLowerCase();
   const index = token ? lower.indexOf(token) : 0;
   const start = Math.max(0, index - 70);
   const slice = haystack.slice(start, start + 180);
@@ -123,10 +125,10 @@ function setupSearch() {
     const response = await fetch(indexUrl);
     docs = (await response.json()) as SearchDocument[];
     mini = new MiniSearch<SearchDocument>({
-      fields: ['title', 'summary', 'tags', 'threatActor', 'mitre', 'logSources', 'body', 'status', 'severity'],
-      storeFields: ['id', 'type', 'title', 'summary', 'url', 'tags', 'threatActor', 'mitre', 'logSources', 'body', 'status', 'severity'],
+      fields: ['title', 'summary', 'tags', 'threatActor', 'logSources', 'body', 'status', 'severity'],
+      storeFields: ['id', 'type', 'title', 'summary', 'url', 'tags', 'threatActor', 'logSources', 'body', 'status', 'severity'],
       searchOptions: {
-        boost: { title: 4, tags: 2, mitre: 2, summary: 1.5 },
+        boost: { title: 4, tags: 2, summary: 1.5 },
         prefix: true,
         fuzzy: 0.15,
       },
@@ -151,7 +153,7 @@ function setupSearch() {
     if (!query.trim()) {
       resultsEl.hidden = true;
       emptyEl.hidden = false;
-      emptyEl.textContent = 'Type to search writeups, tags, MITRE IDs, and Sigma rules.';
+      emptyEl.textContent = 'Type to search articles and Sigma rules.';
       flatResults = [];
       return;
     }
@@ -172,16 +174,13 @@ function setupSearch() {
     const section = (label: string, items: SearchDocument[], offset: number) => {
       if (!items.length) return '';
       return `
-        <div class="px-2 pb-2 pt-3 font-mono text-[11px] uppercase tracking-[0.14em] faint">${label}</div>
+        <div class="px-2 pb-1 pt-3 text-xs faint">${label}</div>
         ${items
           .map((doc, idx) => {
             const index = offset + idx;
             return `
-              <a href="${doc.url}" class="search-hit block rounded-xl px-3 py-3 ${index === activeIndex ? 'bg-[var(--bg-soft)]' : ''}" data-result-index="${index}">
-                <div class="flex items-center justify-between gap-3">
-                  <div class="text-sm font-medium">${highlight(doc.title, query)}</div>
-                  <span class="badge">${doc.type === 'writeup' ? doc.status : doc.severity || doc.status}</span>
-                </div>
+              <a href="${doc.url}" class="search-hit block px-3 py-3 ${index === activeIndex ? 'bg-[var(--bg-elev)]' : ''}" data-result-index="${index}">
+                <div class="text-sm font-medium">${highlight(doc.title, query)}</div>
                 <p class="mt-1 text-sm muted">${highlight(snippet(doc, query), query)}</p>
               </a>
             `;
@@ -190,7 +189,7 @@ function setupSearch() {
       `;
     };
 
-    resultsEl.innerHTML = `${section('Writeups', writeups, 0)}${section('Sigma Detections', rules, writeups.length)}`;
+    resultsEl.innerHTML = `${section('Articles', writeups, 0)}${section('Detections', rules, writeups.length)}`;
   }
 
   async function runSearch(query: string) {
@@ -204,21 +203,6 @@ function setupSearch() {
     flatResults = [...writeups, ...rules];
     activeIndex = 0;
     renderResults(query);
-    syncHomepageResults(query);
-  }
-
-  function syncHomepageResults(query: string) {
-    const home = document.getElementById('home-search-results');
-    if (!home) return;
-    if (!query.trim()) {
-      home.hidden = true;
-      home.innerHTML = '';
-      return;
-    }
-    home.hidden = false;
-    home.innerHTML = resultsEl.hidden
-      ? `<p class="px-1 py-3 text-sm muted">No matches for “${escapeHtml(query)}”.</p>`
-      : resultsEl.innerHTML;
   }
 
   document.querySelectorAll('[data-search-open]').forEach((el) => {
@@ -235,26 +219,12 @@ function setupSearch() {
     void runSearch(input.value);
   });
 
-  const homeInput = document.getElementById('home-search') as HTMLInputElement | null;
-  homeInput?.addEventListener('input', () => {
-    void runSearch(homeInput.value);
-  });
-  homeInput?.addEventListener('focus', () => {
-    void ensureIndex();
-  });
-  homeInput?.addEventListener('keydown', (event) => {
-    if (event.key === 'Enter') {
-      event.preventDefault();
-      openModal(homeInput.value);
-    }
-  });
-
   document.addEventListener('keydown', (event) => {
     const target = event.target as HTMLElement | null;
     const typing = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
       event.preventDefault();
-      openModal(homeInput?.value ?? '');
+      openModal();
       return;
     }
     if (event.key === '/' && !typing) {
@@ -290,51 +260,18 @@ function setupDetectionFilters() {
   const search = document.getElementById('detection-filter-search') as HTMLInputElement | null;
   const cards = [...root.querySelectorAll<HTMLElement>('[data-rule-card]')];
   const empty = document.getElementById('detections-empty');
-  const selected: Record<string, Set<string>> = {
-    source: new Set(),
-    severity: new Set(),
-    status: new Set(),
-    mitre: new Set(),
-  };
-
-  function matches(card: HTMLElement): boolean {
-    const query = search?.value.trim().toLowerCase() ?? '';
-    const haystack = (card.dataset.search ?? '').toLowerCase();
-    if (query && !haystack.includes(query)) return false;
-
-    const source = card.dataset.source ?? '';
-    const severity = card.dataset.severity ?? '';
-    const status = card.dataset.status ?? '';
-    const mitre = (card.dataset.mitre ?? '').split(',').filter(Boolean);
-
-    if (selected.source.size && !selected.source.has(source)) return false;
-    if (selected.severity.size && !selected.severity.has(severity)) return false;
-    if (selected.status.size && !selected.status.has(status)) return false;
-    if (selected.mitre.size && ![...selected.mitre].some((value) => mitre.includes(value))) return false;
-    return true;
-  }
 
   function apply() {
+    const query = search?.value.trim().toLowerCase() ?? '';
     let visible = 0;
     cards.forEach((card) => {
-      const show = matches(card);
+      const haystack = (card.dataset.search ?? '').toLowerCase();
+      const show = !query || haystack.includes(query);
       card.hidden = !show;
       if (show) visible += 1;
     });
     if (empty) empty.hidden = visible !== 0;
   }
-
-  root.querySelectorAll<HTMLButtonElement>('.filter-pill').forEach((pill) => {
-    pill.addEventListener('click', () => {
-      const group = pill.dataset.group;
-      const value = pill.dataset.value;
-      if (!group || !value || !(group in selected)) return;
-      if (selected[group].has(value)) selected[group].delete(value);
-      else selected[group].add(value);
-      pill.setAttribute('aria-pressed', selected[group].has(value) ? 'true' : 'false');
-      apply();
-    });
-  });
 
   search?.addEventListener('input', apply);
 }
