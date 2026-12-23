@@ -1,0 +1,44 @@
+title: Inbound SSH Connection From a Private IP to a Linux Workstation
+id: ae1be830-28e1-4b4b-8a89-758bc6436c23
+status: experimental
+description: >
+  Detects an inbound SSH connection to a Linux workstation from a private, link-local, or
+  carrier-grade NAT address. A personal computer on the same home or office
+  network, or on an overlay VPN, reaches a corporate device from this kind of
+  address. Perimeter controls do not see that traffic. 1Password reported an
+  established SSH connection from a personal computer to a corporate device but
+  did not publish the source address, so the private source is an assumption.
+  The rule matches the SSH server process instead of port 22, so a changed port
+  still matches.
+references:
+  - https://1password.com/blog/security-incident-technical-analysis-nov-2026
+  - https://1password.com/blog/security-incident-root-cause-remediation-nov-2026
+author: Tarell King
+date: 2026-12-23
+tags:
+  - attack.lateral-movement
+  - attack.t1021.004
+logsource:
+  product: linux
+  category: network_connection
+detection:
+  selection_inbound:
+    Initiated: 'false'
+    SourceIp|cidr:
+      - '10.0.0.0/8'
+      - '172.16.0.0/12'
+      - '192.168.0.0/16'
+      - '169.254.0.0/16'
+      - '100.64.0.0/10'
+      - 'fc00::/7'
+      - 'fe80::/10'
+  selection_process:
+    Image|endswith:
+      - '/sshd'
+      - '/sshd-session'
+  condition: selection_inbound and selection_process
+falsepositives:
+  - Administrators connecting from an approved bastion or management subnet
+  - Developers who move between their own approved devices
+  - Local virtual machines and containers connecting to the host
+level: medium

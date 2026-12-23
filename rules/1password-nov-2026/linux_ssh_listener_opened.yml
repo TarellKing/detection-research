@@ -1,0 +1,40 @@
+title: SSH Listener Opened on a Linux Workstation
+id: 3dd4b05c-707e-477f-b63f-70fbe3aadb7a
+status: experimental
+description: >
+  Detects a Linux workstation starting to accept SSH connections. It matches
+  systemctl commands that enable or start the SSH service or socket, and an
+  sshd process started as a server, in the foreground or background. It leaves
+  out per-connection processes and commands that only test the configuration.
+  In the 1Password November 2026 incident, a threat actor reached a developer's
+  corporate Linux device over an established SSH connection. The report does
+  not say how or when SSH was enabled on that device.
+references:
+  - https://1password.com/blog/security-incident-technical-analysis-nov-2026
+  - https://1password.com/blog/security-incident-root-cause-remediation-nov-2026
+author: Tarell King
+date: 2026-12-23
+tags:
+  - attack.lateral-movement
+  - attack.t1021.004
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  systemctl_verb:
+    Image|endswith: '/systemctl'
+    CommandLine|contains:
+      - ' enable '
+      - ' start '
+  systemctl_unit:
+    CommandLine|re: '\sssh(d)?(\.service|\.socket)?(\s|$)'
+  sshd:
+    Image|endswith: '/sshd'
+  filter_connection_or_test:
+    CommandLine|re: '\s-[46Ddeqr]*[iRtTGV]'
+  condition: all of systemctl_* or (sshd and not filter_connection_or_test)
+falsepositives:
+  - Servers, bastions, and build hosts that are meant to accept SSH
+  - Configuration management that manages the SSH service
+  - The SSH server starting at boot on a host where it is already approved
+level: medium
