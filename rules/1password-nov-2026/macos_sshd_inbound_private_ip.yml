@@ -1,0 +1,48 @@
+title: Inbound SSH Connection From a Private IP to a Mac
+id: a944d154-23fd-4889-83ce-ebbf161fab55
+status: experimental
+description: >
+  Detects an inbound SSH connection to a Mac from a private, link-local, or
+  carrier-grade NAT address. A personal computer on the same home or office
+  network, or on an overlay VPN, reaches a corporate device from this kind of
+  address. Perimeter controls do not see that traffic. 1Password reported an
+  established SSH connection from a personal computer to a corporate device but
+  did not publish the source address, so the private source is an assumption.
+  EDR products can attribute the connection to launchd or to an SSH process, so
+  the rule accepts both.
+references:
+  - https://1password.com/blog/security-incident-technical-analysis-nov-2026
+  - https://1password.com/blog/security-incident-root-cause-remediation-nov-2026
+author: Tarell King
+date: 2026-12-23
+tags:
+  - attack.lateral-movement
+  - attack.t1021.004
+logsource:
+  product: macos
+  category: network_connection
+detection:
+  selection_inbound:
+    Initiated: 'false'
+    SourceIp|cidr:
+      - '10.0.0.0/8'
+      - '172.16.0.0/12'
+      - '192.168.0.0/16'
+      - '169.254.0.0/16'
+      - '100.64.0.0/10'
+      - 'fc00::/7'
+      - 'fe80::/10'
+  process_ssh:
+    Image|endswith:
+      - '/sshd'
+      - '/sshd-session'
+      - '/sshd-keygen-wrapper'
+  process_launchd:
+    Image|endswith: '/launchd'
+    DestinationPort: 22
+  condition: selection_inbound and 1 of process_*
+falsepositives:
+  - Administrators connecting from an approved bastion or management subnet
+  - Developers who move between their own approved devices
+  - Local virtual machines connecting to the host
+level: medium

@@ -1,0 +1,46 @@
+title: SSH Listener Opened on a Mac
+id: 3ec2ad3b-f843-4116-8996-6553cbf72707
+status: experimental
+description: >
+  Detects a Mac starting to accept SSH connections. It matches commands that
+  turn on Remote Login, and an sshd process started as its own server instead
+  of by launchd for one connection. Turning on Remote Login in System Settings
+  does not run these commands and does not match. In the 1Password November
+  2026 incident, a threat actor reached a developer's corporate device over
+  SSH. That device ran Linux. This rule applies the same behavior to Macs.
+references:
+  - https://1password.com/blog/security-incident-technical-analysis-nov-2026
+  - https://1password.com/blog/security-incident-root-cause-remediation-nov-2026
+author: Tarell King
+date: 2026-12-23
+tags:
+  - attack.lateral-movement
+  - attack.t1021.004
+logsource:
+  product: macos
+  category: process_creation
+detection:
+  selection_systemsetup:
+    Image|endswith: '/systemsetup'
+    CommandLine|contains: '-setremotelogin on'
+  launchctl_verb:
+    Image|endswith: '/launchctl'
+    CommandLine|contains:
+      - ' load '
+      - ' enable '
+      - ' bootstrap '
+      - ' kickstart '
+  launchctl_service:
+    CommandLine|contains:
+      - 'com.openssh.sshd'
+      - '/System/Library/LaunchDaemons/ssh.plist'
+  sshd:
+    Image|endswith: '/sshd'
+  filter_connection_or_test:
+    CommandLine|re: '\s-[iRtTG](\s|$)'
+  condition: selection_systemsetup or all of launchctl_* or (sshd and not filter_connection_or_test)
+falsepositives:
+  - Device management or IT scripts that turn on Remote Login
+  - Mac build hosts that are meant to accept SSH
+  - Developers who run a test SSH server
+level: medium
